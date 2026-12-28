@@ -2,11 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [1.3.0] - 2026-12-28
 
 ### Adicionado
 
+- Tema pronto Vivo Monocromático.
 - Licença MIT.
+
+### Alterado
+
+- Novo mapa de boas-vindas, no tema Vivo Monocromático.
+- Ao ajustar à tela, o mapa não fica mais atrás dos painéis.
 
 ## [1.2.1] - 2026-12-28
 

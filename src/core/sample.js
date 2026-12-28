@@ -1,13 +1,14 @@
-/** Mapa de exemplo criado no primeiro uso. */
+/** Mapa modelo criado no primeiro uso. Não coloque aqui imagens nem dados pessoais. */
 import { newMap } from './model.js';
-import { today, uid } from './utils.js';
+import { uid } from './utils.js';
 
 export function sampleMap() {
   const N = (text, ch = [], x = {}) => ({ id: uid(), text, children: ch, ...x });
-  const root = N('Bem-vindo ao n_mapa_mental', [
-    N(
-      'Atalhos de teclado',
-      [
+  const branch = (text, items) => N(text, items, { side: 'right' });
+  const root = N(
+    'Bem-vindo ao n_mapa_mental',
+    [
+      branch('Atalhos de teclado', [
         N('Tab → novo subtópico'),
         N('Enter → novo tópico irmão'),
         N('Comece a digitar ou F2 → editar'),
@@ -15,55 +16,28 @@ export function sampleMap() {
         N('Espaço → recolher / expandir'),
         N('Setas → navegar · Alt+↑↓ reordena'),
         N('Ctrl+Z / Ctrl+Y → desfazer / refazer'),
-      ],
-      { side: 'right', icon: 'fi:keyboard' },
-    ),
-    N(
-      'Mouse',
-      [
+      ]),
+      branch('Recursos', [
+        N('Cores, ícones e estilos: clique em um tópico'),
+        N('Notas e links', [], { link: 'https://pt.wikipedia.org/wiki/Mapa_mental' }),
+        N('Tarefas: marque quando concluir', [], { task: { done: false, who: '', due: '', prio: '' } }),
+        N('Conexões entre tópicos'),
+        N('Modo apresentação'),
+        N('Visão em lista'),
+      ]),
+      branch('Mouse', [
         N('Arraste o fundo para mover a tela'),
         N('Ctrl + roda do mouse → zoom'),
         N('Duplo clique → editar o texto'),
         N('Arraste um tópico sobre outro para reorganizar'),
-      ],
-      { side: 'right', icon: 'fi:target' },
-    ),
-    N(
-      'Recursos',
-      [
-        N('Cores, ícones e estilos: clique em um tópico'),
-        N('Notas e links', [], {
-          note: 'As notas aceitam textos longos.\nO ícone 📝 indica que o tópico tem nota.',
-          link: 'https://pt.wikipedia.org/wiki/Mapa_mental',
-        }),
-        N('Revisar orçamento do projeto', [], {
-          task: { done: false, who: 'Equipe', due: today(), prio: 1 },
-        }),
-        N('Conexões entre tópicos (botão ↗)'),
-        N('Modo apresentação (▶)'),
-        N('Visão em lista'),
-      ],
-      { side: 'left', icon: 'fi:star' },
-    ),
-    N(
-      'Seus dados',
-      [
+      ]),
+      branch('Seus dados', [
         N('Salvos automaticamente neste navegador'),
-        N('Faça backup: Exportar → Backup de todos os mapas'),
+        N('Faça backup: menu ⋯ → Backup de todos os mapas'),
         N('Exporte PNG, PDF, Markdown, FreeMind…'),
-      ],
-      { side: 'left', icon: 'fi:save' },
-    ),
-  ]);
-  const m = newMap();
-  m.root = root;
-  m.links = [
-    {
-      id: uid(),
-      from: root.children[1].children[3].id,
-      to: root.children[2].children[3].id,
-      label: 'exemplo',
-    },
-  ];
-  return m;
+      ]),
+    ],
+    { size: 's', lineW: '2' }, // a espessura da linha vale para o mapa inteiro
+  );
+  return { ...newMap(), layout: 'right', theme: 'vivoMono', root };
 }

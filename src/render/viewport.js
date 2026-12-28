@@ -17,11 +17,15 @@ export function fit(ids, maxZ) {
     H = c.clientHeight;
   if (!W) return;
   const b = bounds(ids),
+    // Espaço dos painéis flutuantes, para nenhum tópico ficar atrás deles
+    zen = document.body.classList.contains('zen'),
+    top = S.present ? 50 : zen ? 24 : 72,
+    bottom = S.present ? 50 : 76,
     bw = b.x2 - b.x1 + 100,
-    bh = b.y2 - b.y1 + 100;
-  S.zoom = Math.max(0.15, Math.min(maxZ || 1.25, W / bw, H / bh));
+    bh = b.y2 - b.y1;
+  S.zoom = Math.max(0.15, Math.min(maxZ || 1.25, W / bw, (H - top - bottom) / bh));
   S.panX = W / 2 - ((b.x1 + b.x2) / 2) * S.zoom;
-  S.panY = H / 2 - ((b.y1 + b.y2) / 2) * S.zoom;
+  S.panY = (top + H - bottom) / 2 - ((b.y1 + b.y2) / 2) * S.zoom;
   applyTransform();
 }
 export const fitSoon = () => requestAnimationFrame(() => fit());

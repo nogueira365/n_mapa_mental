@@ -79,6 +79,12 @@ export const THEMES = {
     root: '#6b2e0e',
     pal: ['#ea580c', '#c2410c', '#f06a22', '#a8380b', '#f47c3c', '#ea580c', '#c2410c', '#f06a22'],
   },
+  vivoMono: {
+    name: 'Vivo Monocromático',
+    root: '#8b5cf6',
+    rootTransparent: true, // só o contorno
+    pal: ['#8b5cf6', '#8b5cf6', '#8b5cf6', '#8b5cf6', '#8b5cf6', '#8b5cf6', '#8b5cf6', '#8b5cf6'],
+  },
   lousa: {
     name: 'Lousa',
     root: '#fbbf24',
