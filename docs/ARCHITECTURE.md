@@ -63,6 +63,8 @@ Estilos de linha (`lineW`, `lineStyle`) e a cor do ramo (`color`) **são herdado
 | `mm.prefs`    | Preferências                             |
 | `mm.themes`   | Temas criados pelo usuário               |
 
+A sincronização com pasta (`io/folder-sync.js`) usa também a chave `mm.sync.files` (nome do arquivo de cada mapa) e o banco IndexedDB `mm-sync`, que guarda a permissão da pasta entre sessões.
+
 O backup (`⋯ → Backup`) gera um `.json` com `{ maps, themes, defaultTheme }`. As exportações PNG e SVG levam o mapa embutido (chunk `tEXt` "mindmap" no PNG e `<metadata><mmdata>` no SVG). Assim, elas podem ser reimportadas.
 
 ## Como estender

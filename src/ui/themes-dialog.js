@@ -1,12 +1,13 @@
 /** Diálogo de temas: prévia, edição e tema padrão. */
 import { CUSTOM, allThemes, getTheme, saveThemes, themeExists } from '../config/theme-store.js';
-import { FONTS, LINES, SHAPES, TDEF } from '../config/themes.js';
+import { DEFAULT_THEME, FONTS, LINES, SHAPES, TDEF } from '../config/themes.js';
 import { commit } from '../core/history.js';
 import { flushSave, scheduleSave } from '../core/persistence.js';
 import { prefs, savePrefs } from '../core/prefs.js';
 import { S } from '../core/state.js';
 import { LS } from '../core/storage.js';
 import { $, cvVar, esc, lum, uid } from '../core/utils.js';
+import { syncWrite } from '../io/folder-sync.js';
 import { edgePath } from '../render/edges.js';
 import { render } from '../render/render.js';
 import { toast } from './toast.js';
@@ -57,7 +58,7 @@ export function themePreview(t) {
   return s + '</svg>';
 }
 export function openThemes() {
-  TM_SEL = S.map.theme && themeExists(S.map.theme) ? S.map.theme : 'navy';
+  TM_SEL = S.map.theme && themeExists(S.map.theme) ? S.map.theme : DEFAULT_THEME;
   renderThemes();
   $('#themesDlg').showModal();
 }
@@ -66,7 +67,7 @@ export function renderThemeList() {
     Object.entries(allThemes())
       .map(
         ([id, t]) =>
-          `<button class="tmi ${id === TM_SEL ? 'on' : ''}" data-id="${id}">${tDots(t)}<span>${esc(t.name)}${id === S.map.theme ? ' ✓' : ''}</span>${id === (prefs.defaultTheme || 'navy') ? '<em title="Padrão para novos mapas">★</em>' : ''}${CUSTOM[id] ? '' : '<small>pronto</small>'}</button>`,
+          `<button class="tmi ${id === TM_SEL ? 'on' : ''}" data-id="${id}">${tDots(t)}<span>${esc(t.name)}${id === S.map.theme ? ' ✓' : ''}</span>${id === (prefs.defaultTheme || DEFAULT_THEME) ? '<em title="Padrão para novos mapas">★</em>' : ''}${CUSTOM[id] ? '' : '<small>pronto</small>'}</button>`,
       )
       .join('') +
     '<button class="tmi" data-a="new" style="color:var(--sel);font-weight:600">＋ Novo tema</button>';
@@ -75,7 +76,7 @@ export function renderThemes() {
   renderThemeList();
   const t = getTheme(TM_SEL),
     custom = !!CUSTOM[TM_SEL],
-    isDef = TM_SEL === (prefs.defaultTheme || 'navy');
+    isDef = TM_SEL === (prefs.defaultTheme || DEFAULT_THEME);
   const sel = (k, opts) =>
     `<select data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(t[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   let h = `<div id="tmPrev">${themePreview(t)}</div>`;
@@ -162,10 +163,10 @@ $('#tmEdit').addEventListener('click', (e) => {
       delete CUSTOM[TM_SEL];
       saveThemes();
       if (prefs.defaultTheme === TM_SEL) {
-        prefs.defaultTheme = 'navy';
+        prefs.defaultTheme = DEFAULT_THEME;
         savePrefs();
       }
-      TM_SEL = 'navy';
+      TM_SEL = DEFAULT_THEME;
       render();
       renderThemes();
       break;
@@ -178,7 +179,9 @@ $('#tmEdit').addEventListener('click', (e) => {
         const m = LS.get('mm.map.' + x.id, null);
         if (m) {
           m.theme = TM_SEL;
+          m.updated = Date.now();
           LS.set('mm.map.' + x.id, m);
+          syncWrite(x.id);
         }
       });
       commit(() => {

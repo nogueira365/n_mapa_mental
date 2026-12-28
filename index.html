@@ -22,6 +22,7 @@
       <hr />
       <button data-m="help"><i data-fi="keyboard"></i>Atalhos e ajuda</button>
     </div>
+    <div class="menu" id="mSync" hidden></div>
     <div class="menu" id="mView" hidden>
       <button data-mode="map"><span class="mi-ico" data-ico="map"></span>Vista do mapa</button>
       <button data-mode="zen"><span class="mi-ico" data-ico="zen"></span>Modo foco</button>
@@ -144,7 +145,7 @@
         </button>
         <span class="vsep"></span>
         <input id="mapTitle" title="Clique para renomear o mapa" spellcheck="false" autocomplete="off" />
-        <span id="status" class="status" title="Salvo neste navegador">☁</span>
+        <button id="status" class="status" type="button" title="Salvo neste navegador">☁</button>
         <button class="ib" id="bThemes" title="Temas e cores">
           <svg
             viewBox="0 0 24 24"

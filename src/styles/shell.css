@@ -224,13 +224,52 @@ body.sbopen #scrim {
   font-weight: 600;
 }
 .status {
+  position: relative;
   color: var(--muted);
   font-size: 15px;
-  padding: 0 6px;
-  cursor: default;
+  padding: 4px 6px;
+  cursor: pointer;
   line-height: 1;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+}
+.status:hover {
+  background: var(--hover);
+  color: var(--text);
 }
 .status.warn {
+  color: var(--danger);
+}
+.status.synced {
+  color: var(--sel);
+}
+/* Bolinha verde: sincronizado com a pasta. */
+.status .sdot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+#mSync {
+  max-width: 320px;
+}
+.mnote {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  padding: 4px 10px 8px;
+}
+.mnote b {
+  color: var(--text);
+}
+.mnote.warn {
   color: var(--danger);
 }
 .search {

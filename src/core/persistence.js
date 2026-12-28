@@ -1,5 +1,6 @@
 /** Índice de mapas, salvamento com debounce e abertura de mapas. */
 import { fi } from '../config/icons.js';
+import { SYNC, syncWrite } from '../io/folder-sync.js';
 import { ensureSides } from './model.js';
 import { S } from './state.js';
 import { LS } from './storage.js';
@@ -15,16 +16,33 @@ export function loadIndex() {
 export function saveIndex() {
   LS.set('mm.index', S.index);
 }
+let lastStatus = '';
 export function setStatus(t) {
-  const e = $('#status');
-  e.innerHTML = t === 'Salvando…' ? fi('clock') : t === 'Não salvo!' ? fi('warning') : fi('cloud');
-  e.classList.toggle('warn', t === 'Não salvo!');
+  if (t !== undefined) lastStatus = t;
+  t = lastStatus;
+  const e = $('#status'),
+    sy = SYNC.state,
+    warn = t === 'Não salvo!' || sy === 'error' || sy === 'prompt';
+  e.innerHTML =
+    t === 'Salvando…' || sy === 'busy'
+      ? fi('clock')
+      : t === 'Não salvo!' || sy === 'error'
+        ? fi('warning')
+        : sy === 'ok'
+          ? fi('cloud') + '<i class="sdot"></i>'
+          : fi('cloud');
+  e.classList.toggle('warn', warn);
+  e.classList.toggle('synced', sy === 'ok');
+  const where =
+    sy === 'ok'
+      ? `Salvo neste navegador e na pasta “${SYNC.dir?.name}”`
+      : sy === 'prompt'
+        ? 'Salvo neste navegador — clique para reconectar a pasta de sincronização'
+        : sy === 'error'
+          ? `Salvo neste navegador — erro na pasta: ${SYNC.error}`
+          : 'Salvo neste navegador — clique para sincronizar com uma pasta (ex.: Google Drive)';
   e.title =
-    t === 'Salvando…'
-      ? 'Salvando…'
-      : t === 'Não salvo!'
-        ? 'Não foi possível salvar — faça um backup'
-        : 'Salvo neste navegador';
+    t === 'Salvando…' ? 'Salvando…' : t === 'Não salvo!' ? 'Não foi possível salvar — faça um backup' : where;
 }
 export function saveMap() {
   saveT = null;
@@ -40,6 +58,7 @@ export function saveMap() {
   saveIndex();
   renderSidebar();
   setStatus(ok ? 'Salvo' : 'Não salvo!');
+  if (ok) syncWrite(S.map.id);
 }
 export let saveT = null;
 export function cancelSave() {
@@ -61,6 +80,7 @@ export function addMapToStore(m) {
   LS.set('mm.map.' + m.id, m);
   S.index.unshift({ id: m.id, title: m.root.text || 'Sem título', updated: m.updated || Date.now() });
   saveIndex();
+  syncWrite(m.id);
 }
 export function openMap(id) {
   flushSave();

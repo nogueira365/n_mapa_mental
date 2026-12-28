@@ -1,4 +1,5 @@
 /** Cartões flutuantes, menus, modo foco, busca e aparência. */
+import { fi } from '../config/icons.js';
 import { commit, redo, undo } from '../core/history.js';
 import { find, newMap, normalizeMap, walk } from '../core/model.js';
 import { expandLevel, setFocus } from '../core/operations.js';
@@ -6,11 +7,21 @@ import { addMapToStore, cancelSave, flushSave, openMap, saveIndex } from '../cor
 import { prefs, savePrefs } from '../core/prefs.js';
 import { S } from '../core/state.js';
 import { LS } from '../core/storage.js';
-import { $, $$, norm } from '../core/utils.js';
+import { $, $$, esc, norm } from '../core/utils.js';
 import { finishEdit, startEdit } from '../features/editing.js';
 import { endPresent, goSlide, startPresent } from '../features/presentation.js';
 import { jumpTo } from '../features/selection.js';
 import { doExport } from '../io/export.js';
+import {
+  SYNC,
+  connectFolder,
+  disconnectFolder,
+  reconnectFolder,
+  syncNow,
+  syncRemove,
+  syncSupported,
+  syncWrite,
+} from '../io/folder-sync.js';
 import { importFile } from '../io/import.js';
 import { render } from '../render/render.js';
 import { applyTransform, fit, fitSoon, zoomAt } from '../render/viewport.js';
@@ -53,7 +64,68 @@ $('#bSideClose').onclick = () => openSide(false);
 $('#scrim').onclick = () => openSide(false);
 $('#bMenu').onclick = (e) => openMenu('mMain', e.currentTarget);
 $('#bView').onclick = (e) => openMenu('mView', e.currentTarget);
-$('#bLevels').onclick = (e) => openMenu('mLevels', e.currentTarget);
+/** Monta o menu de níveis conforme a profundidade real do mapa e marca o nível visível. */
+function renderLevelsMenu() {
+  let max = 0,
+    shown = 0;
+  walk(S.map.root, (n, p, d) => {
+    if (d > max) max = d;
+  });
+  (function vis(n, d) {
+    if (d > shown) shown = d;
+    if (!n.collapsed) n.children.forEach((c) => vis(c, d + 1));
+  })(S.map.root, 0);
+  const ord = (i) => `${i}º`;
+  let h = '';
+  for (let lv = 1; lv < max; lv++)
+    h += `<button data-lv="${lv}" class="${shown === lv ? 'on' : ''}">${lv === 1 ? 'Mostrar só o 1º nível' : `Mostrar até o ${ord(lv)} nível`}</button>`;
+  h += `<button data-lv="" class="${shown === max ? 'on' : ''}">Expandir tudo${max > 1 ? ` (${max} níveis)` : ''}</button>`;
+  $('#mLevels').innerHTML = h;
+}
+$('#bLevels').onclick = (e) => {
+  if ($('#mLevels').hidden) renderLevelsMenu();
+  openMenu('mLevels', e.currentTarget);
+};
+/* Menu do ícone de nuvem: sincronização com uma pasta (ex.: Google Drive para computador). */
+function renderSyncMenu() {
+  const m = $('#mSync'),
+    st = SYNC.state,
+    hora = SYNC.last
+      ? new Date(SYNC.last).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      : '';
+  let h = '<div class="mhead">Salvar na nuvem</div>';
+  if (!syncSupported)
+    h +=
+      '<div class="mnote">Este navegador não permite salvar direto numa pasta. Use o <b>Chrome</b> ou o <b>Edge</b>, ou use <b>Backup de todos os mapas</b>.</div>';
+  else if (st === 'off')
+    h +=
+      '<div class="mnote">Os mapas estão salvos só neste navegador. Escolha uma pasta dentro do <b>Google Drive</b> (ou OneDrive) no seu computador para guardá-los na nuvem e abri-los em outros computadores.</div>' +
+      `<button data-sy="connect">${fi('folder', 'mic')}Escolher pasta de sincronização…</button>`;
+  else {
+    const nome = esc(SYNC.dir?.name || '');
+    h +=
+      st === 'prompt'
+        ? `<div class="mnote">O navegador precisa da sua permissão de novo para usar a pasta <b>${nome}</b>.</div><button data-sy="reconnect">${fi('unlock', 'mic')}Permitir acesso à pasta</button>`
+        : st === 'error'
+          ? `<div class="mnote warn">Problema com a pasta <b>${nome}</b>: ${esc(SYNC.error)}</div><button data-sy="reconnect">${fi('refresh', 'mic')}Tentar de novo</button>`
+          : `<div class="mnote">Pasta: <b>${nome}</b>${hora ? ` · sincronizado às ${hora}` : ''}</div><button data-sy="now">${fi('refresh', 'mic')}Sincronizar agora</button>`;
+    h += `<hr><button data-sy="connect">${fi('folder', 'mic')}Trocar de pasta…</button><button data-sy="off">${fi('x-plain', 'mic')}Desconectar pasta</button>`;
+  }
+  m.innerHTML = h;
+}
+$('#status').onclick = (e) => {
+  if ($('#mSync').hidden) renderSyncMenu();
+  openMenu('mSync', e.currentTarget);
+};
+$('#mSync').onclick = (e) => {
+  const a = e.target.closest('[data-sy]')?.dataset.sy;
+  if (!a) return;
+  closeMenus();
+  if (a === 'connect') connectFolder();
+  else if (a === 'reconnect') reconnectFolder();
+  else if (a === 'now') syncNow();
+  else if (a === 'off') disconnectFolder();
+};
 $('#bUndo').onclick = undo;
 $('#bRedo').onclick = redo;
 $('#mMain').onclick = (e) => {
@@ -317,6 +389,7 @@ $('#mapList').onclick = (e) => {
       }
       saveIndex();
       renderSidebar();
+      syncWrite(id);
     }
     return;
   }
@@ -340,6 +413,7 @@ $('#mapList').onclick = (e) => {
     )
       return;
     LS.del('mm.map.' + id);
+    syncRemove(id);
     S.index = S.index.filter((x) => x.id !== id);
     saveIndex();
     if (id === S.map?.id) {

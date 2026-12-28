@@ -78,6 +78,17 @@
   content: 'Tópico';
   opacity: 0.4;
 }
+/* Tópico só com imagem/anexo: sem placeholder fora da edição. */
+.node.notext:not(.editing) .ntext {
+  display: none;
+}
+.node.notext:not(.editing) .nrow:empty,
+.node.notext:not(.editing) .nrow:not(:has(> :not(.ntext))) {
+  display: none;
+}
+.node.notext:not(.editing) .nimg {
+  margin-bottom: 2px;
+}
 .node.l0 {
   background: var(--rootbg, var(--root, #1f3a68));
   color: var(--rootText, #fff);

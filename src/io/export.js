@@ -1,4 +1,5 @@
 /** Exportação: SVG/PNG/PDF a partir do desenho, JSON, Markdown, TXT, .mm e backup. */
+import { DEFAULT_THEME } from '../config/themes.js';
 import { CUSTOM } from '../config/theme-store.js';
 import { flushSave } from '../core/persistence.js';
 import { prefs } from '../core/prefs.js';
@@ -244,7 +245,7 @@ export function doExport(x) {
                 version: 1,
                 exported: new Date().toISOString(),
                 themes: CUSTOM,
-                defaultTheme: prefs.defaultTheme || 'navy',
+                defaultTheme: prefs.defaultTheme || DEFAULT_THEME,
                 maps,
               }),
             ],

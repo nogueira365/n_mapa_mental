@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ensureSides, normalizeMap, reid, walk } from '../src/core/model.js';
+import { DEFAULT_THEME } from '../src/config/themes.js';
 
 const ids = (n) => {
   const out = [];
@@ -35,7 +36,7 @@ describe('normalizeMap', () => {
 
   it('mantém layout válido e troca tema inexistente pelo padrão', () => {
     expect(m.layout).toBe('org');
-    expect(m.theme).toBe('navy');
+    expect(m.theme).toBe(DEFAULT_THEME);
   });
 
   it('aceita "title" como texto e normaliza tarefas', () => {

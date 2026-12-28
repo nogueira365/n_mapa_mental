@@ -170,27 +170,36 @@ export function updateOverlay() {
     if (POP) positionPop();
     return;
   }
+  // Tamanho do botão acompanha o zoom (com limites), para não cobrir o tópico.
+  const d = Math.round(Math.max(16, Math.min(26, 24 * z))),
+    r = d / 2;
   const P = (el, x, y) => {
     el.hidden = false;
-    el.style.left = x - 12 + 'px';
-    el.style.top = y - 12 + 'px';
+    el.style.width = el.style.height = d + 'px';
+    el.style.left = x - r + 'px';
+    el.style.top = y - r + 'px';
   };
   const vr = viewRoot(),
     lay = curLayout(),
     isRoot = S.sel === vr.id,
-    gap = n.children.length && !isRoot ? 42 : 18;
+    // O contorno de seleção (2,5px + 3px de afastamento) cresce com o zoom;
+    // os botões ficam sempre fora dele.
+    o = 5.5 * z,
+    base = o + r + 4,
+    // Com filhos, pula a bolinha de junção dos ramos (16 de distância + ~6 de raio).
+    gap = n.children.length && !isRoot ? Math.max(base, 22 * z + r + 4) : base;
   pc2.hidden = true;
   if (lay === 'org') {
     P(pc, sx + sw / 2, sy + sh + gap);
     if (isRoot) ps.hidden = true;
-    else P(ps, sx + sw + 18, sy + sh / 2);
+    else P(ps, sx + sw + base, sy + sh / 2);
   } else if (isRoot) {
-    P(pc, sx + sw + 18, sy + sh / 2);
+    P(pc, sx + sw + base, sy + sh / 2);
     ps.hidden = true;
-    if (lay === 'map') P(pc2, sx - 18, sy + sh / 2);
+    if (lay === 'map') P(pc2, sx - base, sy + sh / 2);
   } else {
-    P(pc, b.dir < 0 ? sx - gap : sx + sw + gap, b.ul ? sy + sh : sy + sh / 2);
-    P(ps, sx + sw / 2, sy + sh + 14);
+    P(pc, b.dir < 0 ? sx - gap : sx + sw + gap, sy + sh / 2);
+    P(ps, sx + sw / 2, sy + sh + base);
   }
   if (POP) positionPop();
 }
@@ -730,6 +739,7 @@ $('#ftb').addEventListener('click', (e) => {
   const b = e.target.closest('[data-p]');
   if (b) openPop(b.dataset.p);
 });
+['#plusC', '#plusC2', '#plusS'].forEach((s) => ($(s).innerHTML = fi('plus')));
 $('#plusC').onclick = () => {
   closePop();
   addChild(S.sel, viewRoot() === S.map.root && S.sel === S.map.root.id ? 'right' : undefined);

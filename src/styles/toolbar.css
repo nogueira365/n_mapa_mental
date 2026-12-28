@@ -315,8 +315,15 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 8px rgba(47, 111, 220, 0.45);
-  padding: 0 0 2px;
+  padding: 0;
+  cursor: pointer;
   transition: transform 0.1s;
+}
+.plus svg {
+  width: 58%;
+  height: 58%;
+  stroke-width: 2.8;
+  display: block;
 }
 .plus:hover {
   transform: scale(1.15);

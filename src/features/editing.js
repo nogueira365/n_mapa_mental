@@ -73,7 +73,13 @@ export function finishEdit(save) {
     render();
     return;
   }
-  if (!save || (!txt && isNew)) {
+  // Esc num tópico novo descarta. Enter/clicar fora mantém, mesmo vazio — assim dá
+  // para criar o tópico e depois anexar só uma imagem ou um arquivo.
+  if (isNew && !txt && save) {
+    render();
+    return;
+  }
+  if (!save) {
     if (isNew) {
       undo();
       S.redo.pop();
@@ -81,7 +87,9 @@ export function finishEdit(save) {
     } else render();
     return;
   }
-  if (!txt) txt = f.node.text || 'Tópico';
+  // Tópico com imagem ou anexo pode ficar sem texto; nos demais, mantém o texto anterior.
+  const hasMedia = !!f.node.image || !!f.node.files?.length;
+  if (!txt && !hasMedia) txt = f.node.text || 'Tópico';
   if (txt === f.node.text) {
     render();
     return;

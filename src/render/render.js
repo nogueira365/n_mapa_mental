@@ -71,6 +71,7 @@ export function makeNode(n, lvl, color, th) {
     (n.underline ? ' u' : '') +
     (n.strike ? ' s' : '') +
     (n.task?.done ? ' done' : '') +
+    (!n.text && (n.image || n.files?.length) ? ' notext' : '') +
     (n.collapsed && n.children.length ? ' collapsed' : '');
   el.dataset.id = n.id;
   el.style.setProperty('--c', color);

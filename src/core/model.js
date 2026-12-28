@@ -1,4 +1,5 @@
 /** Modelo do mapa: busca na árvore, criação e normalização de mapas/tópicos. */
+import { DEFAULT_THEME } from '../config/themes.js';
 import { CUSTOM, saveThemes, themeExists } from '../config/theme-store.js';
 import { prefs } from './prefs.js';
 import { S } from './state.js';
@@ -27,7 +28,7 @@ export function newMap(title) {
   return {
     id: uid(),
     layout: 'map',
-    theme: themeExists(prefs.defaultTheme) ? prefs.defaultTheme : 'navy',
+    theme: themeExists(prefs.defaultTheme) ? prefs.defaultTheme : DEFAULT_THEME,
     root: { id: uid(), text: title || 'Novo mapa', children: [] },
     links: [],
     created: Date.now(),
@@ -98,7 +99,7 @@ export function normalizeMap(m) {
   const r = {
     id: uid(),
     layout: ['map', 'right', 'org'].includes(m.layout) ? m.layout : 'map',
-    theme: themeExists(m.theme) ? m.theme : 'navy',
+    theme: themeExists(m.theme) ? m.theme : DEFAULT_THEME,
     root,
     links,
     created: Date.now(),

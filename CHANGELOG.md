@@ -2,6 +2,27 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-11-26
+
+### Adicionado
+
+- Sincronização com uma pasta do computador (Google Drive, OneDrive), pelo ícone de nuvem, no Chrome e no Edge. Cada mapa vira um arquivo `.mindmap.json`; em conflito, vence a versão mais recente.
+- Oito temas monocromáticos: Azul, Grafite, Verde, Vinho, Roxo, Rosa, Petróleo e Laranja.
+- Tópicos só com imagem ou anexo, sem texto.
+- Testes das funções puras da sincronização.
+
+### Alterado
+
+- O tema padrão de novos mapas passou de Navy para Mono Roxo, para quem não escolheu outro.
+- Por padrão, os tópicos a partir do 2º nível não têm mais sublinhado.
+- O menu de níveis segue a profundidade real do mapa e marca o nível visível.
+- Os botões "+" acompanham o zoom e não cobrem mais o tópico.
+- Enter ou clicar fora mantém um tópico novo mesmo vazio; Esc descarta.
+
+### Corrigido
+
+- O duplo clique volta a abrir a edição do tópico.
+
 ## [1.0.0] - 2026-11-25
 
 ### Adicionado

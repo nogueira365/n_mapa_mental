@@ -1,4 +1,6 @@
 /** Temas prontos, padrões de tema (TDEF) e paletas/opções usadas na formatação. */
+/** Tema usado em novos mapas quando o usuário não escolheu outro padrão. */
+export const DEFAULT_THEME = 'monoRoxo';
 export const THEMES = {
   navy: {
     name: 'Navy',
@@ -33,8 +35,49 @@ export const THEMES = {
     line: 'elbow',
     shape0: 'rect',
     shape1: 'rect',
-    shape2: 'line',
+    shape2: 'none',
     font: 'Calibri',
+  },
+  // Monocromáticos: uma só cor em tons próximos, para mapas sem "carnaval".
+  monoAzul: {
+    name: 'Mono Azul',
+    root: '#1f3a68',
+    pal: ['#2f6fdc', '#2a63c6', '#3a78e0', '#2559b3', '#4583e4', '#2f6fdc', '#2a63c6', '#3a78e0'],
+  },
+  monoGrafite: {
+    name: 'Mono Grafite',
+    root: '#1f2937',
+    pal: ['#4b5563', '#374151', '#5b6573', '#424b58', '#6b7280', '#4b5563', '#374151', '#5b6573'],
+  },
+  monoVerde: {
+    name: 'Mono Verde',
+    root: '#14532d',
+    pal: ['#15803d', '#166534', '#1e8a47', '#0f6b33', '#2a9653', '#15803d', '#166534', '#1e8a47'],
+  },
+  monoVinho: {
+    name: 'Mono Vinho',
+    root: '#5b1a2b',
+    pal: ['#9f1239', '#881337', '#ad2347', '#7a1030', '#b83355', '#9f1239', '#881337', '#ad2347'],
+  },
+  monoRoxo: {
+    name: 'Mono Roxo',
+    root: '#3b1f6e',
+    pal: ['#7c3aed', '#6d28d9', '#8b4ff0', '#5b21b6', '#9661f2', '#7c3aed', '#6d28d9', '#8b4ff0'],
+  },
+  monoRosa: {
+    name: 'Mono Rosa',
+    root: '#6b1d45',
+    pal: ['#db2777', '#be185d', '#e2438a', '#a3164f', '#e75b98', '#db2777', '#be185d', '#e2438a'],
+  },
+  monoPetroleo: {
+    name: 'Mono Petróleo',
+    root: '#113f45',
+    pal: ['#0f766e', '#115e59', '#14847b', '#0d5650', '#1b948a', '#0f766e', '#115e59', '#14847b'],
+  },
+  monoLaranja: {
+    name: 'Mono Laranja',
+    root: '#6b2e0e',
+    pal: ['#ea580c', '#c2410c', '#f06a22', '#a8380b', '#f47c3c', '#ea580c', '#c2410c', '#f06a22'],
   },
   lousa: {
     name: 'Lousa',
@@ -57,7 +100,7 @@ export const TDEF = {
   borderW: '',
   shape0: 'round',
   shape1: 'round',
-  shape2: 'line',
+  shape2: 'none',
   font: '',
 };
 export const FONTS = [

@@ -27,11 +27,12 @@ import './events/canvas.js';
 import './events/keyboard.js';
 
 import { fi } from './config/icons.js';
-import { addMapToStore, loadIndex, openMap } from './core/persistence.js';
+import { addMapToStore, loadIndex, openMap, setStatus } from './core/persistence.js';
 import { sampleMap } from './core/sample.js';
 import { S } from './core/state.js';
 import { LS } from './core/storage.js';
 import { $$ } from './core/utils.js';
+import { initSync, onSyncChange } from './io/folder-sync.js';
 import { buildToolbar } from './ui/popover.js';
 import { applyDark } from './ui/shell.js';
 
@@ -46,6 +47,8 @@ function init() {
   if (!S.index.length) addMapToStore(sampleMap());
   const last = LS.get('mm.last', null);
   openMap(S.index.some((e) => e.id === last) ? last : S.index[0].id);
+  onSyncChange(() => setStatus());
+  initSync();
 }
 
 init();

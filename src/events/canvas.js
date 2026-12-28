@@ -200,8 +200,15 @@ export function endDrag(e) {
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', () => endDrag(null));
 canvas.addEventListener('dblclick', (e) => {
-  const nel = e.target.closest('.node');
-  if (nel && !e.target.closest('.tog,[data-act]') && !S.present) startEdit(nel.dataset.id);
+  if (S.present) return;
+  // Com setPointerCapture no pointerdown, o alvo do dblclick vira o próprio #canvas;
+  // por isso localizamos o elemento real sob o cursor.
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  const nel = hit?.closest?.('.node');
+  if (!nel || hit.closest('.tog,[data-act]')) return;
+  if (S.editing === nel.dataset.id) return;
+  e.preventDefault();
+  startEdit(nel.dataset.id);
 });
 canvas.addEventListener(
   'wheel',
