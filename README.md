@@ -66,3 +66,7 @@ Detalhes de arquitetura, modelo de dados e convenções: [docs/ARCHITECTURE.md](
 3. Adicione ou ajuste testes quando mexer em `io/`, `core/model.js` ou outras funções puras.
 4. Rode `npm run check` e registre a mudança no [CHANGELOG.md](CHANGELOG.md).
 5. Entregue o `dist/n_mapa_mental.html` gerado.
+
+## Licença
+
+[MIT](LICENSE): você pode usar, modificar e distribuir, inclusive comercialmente, mantendo o aviso de direitos autorais.
