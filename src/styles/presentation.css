@@ -1,0 +1,85 @@
+#pres {
+  display: none;
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+  padding: 5px;
+  gap: 4px;
+  align-items: center;
+  z-index: 20;
+}
+#pres button {
+  border: 0;
+  background: none;
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+#pres button:hover {
+  background: var(--hover);
+}
+#presCount {
+  padding: 0 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+body.presenting #pres {
+  display: flex;
+}
+body.presenting .zhint {
+  display: none;
+}
+body.zen .zhint {
+  display: none;
+}
+#zenBar {
+  display: none;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 18;
+  align-items: center;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 4px;
+}
+body.presenting #zenBar {
+  display: none;
+}
+#zenBar button {
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 9px;
+  color: var(--text);
+}
+#zenBar button:hover {
+  background: var(--hover);
+}
+#zenBar .zx {
+  background: var(--sel);
+  color: #fff;
+  font-weight: 600;
+}
+#zenBar .zx:hover {
+  background: var(--sel);
+  filter: brightness(1.08);
+}
+body.presenting .node:not(.sel):not(.pctx) {
+  opacity: 0.28;
+}
+body.presenting .node.sel {
+  outline: none;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--sel) 45%, transparent),
+    0 12px 30px rgba(0, 0, 0, 0.18);
+}

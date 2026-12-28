@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Mapas mentais locais: crie, edite e exporte mapas sem servidor." />
+    <title>Mapas Mentais</title>
+  </head>
+  <body>
+    <div class="menu" id="mMain" hidden>
+      <button data-m="new"><i data-fi="plus"></i>Novo mapa</button>
+      <button data-m="maps"><i data-fi="folder"></i>Meus mapas e tarefas</button>
+      <hr />
+      <button data-m="import"><i data-fi="upload"></i>Importar…</button>
+      <button data-m="export"><i data-fi="download"></i>Exportar…</button>
+      <button data-m="backup"><i data-fi="database"></i>Backup de todos os mapas</button>
+      <hr />
+      <button data-m="themes"><i data-fi="palette"></i>Temas e cores</button>
+      <button data-m="dark"><i data-fi="contrast"></i>Claro / escuro / automático</button>
+      <button data-m="zen"><i data-fi="focus"></i>Modo foco</button>
+      <button data-m="present"><i data-fi="present"></i>Apresentar</button>
+      <hr />
+      <button data-m="help"><i data-fi="keyboard"></i>Atalhos e ajuda</button>
+    </div>
+    <div class="menu" id="mView" hidden>
+      <button data-mode="map"><span class="mi-ico" data-ico="map"></span>Vista do mapa</button>
+      <button data-mode="zen"><span class="mi-ico" data-ico="zen"></span>Modo foco</button>
+      <button data-mode="list"><span class="mi-ico" data-ico="list"></span>Lista de tópicos</button>
+      <hr />
+      <div class="mhead">Layout do mapa</div>
+      <button data-l="map">Mapa (dois lados)</button>
+      <button data-l="right">Lógico (direita)</button>
+      <button data-l="org">Organograma</button>
+    </div>
+    <div class="menu" id="mLevels" hidden>
+      <button data-lv="1">Mostrar só o 1º nível</button>
+      <button data-lv="2">Mostrar até o 2º nível</button>
+      <button data-lv="3">Mostrar até o 3º nível</button>
+      <button data-lv="">Expandir tudo</button>
+    </div>
+    <div class="menu" id="mImport" hidden>
+      <button data-imp=".png">
+        <i data-fi="image"></i>Imagem PNG <small>(exportada por este app)</small>
+      </button>
+      <button data-imp=".svg">
+        <i data-fi="pen"></i>Imagem vetorial SVG <small>(exportada por este app)</small>
+      </button>
+      <hr />
+      <button data-imp=".json"><i data-fi="save"></i>Mapa (.json)</button>
+      <button data-imp=".md,.markdown"><i data-fi="markdown"></i>Markdown (.md)</button>
+      <button data-imp=".txt"><i data-fi="list"></i>Texto em tópicos (.txt)</button>
+      <button data-imp=".mm"><i data-fi="tree"></i>FreeMind / MindMeister (.mm)</button>
+      <button data-imp=".opml,.xml"><i data-fi="document"></i>OPML (.opml)</button>
+      <hr />
+      <button data-imp=".json"><i data-fi="database"></i>Restaurar backup de todos os mapas</button>
+      <hr />
+      <button data-imp="*"><i data-fi="folder"></i>Qualquer formato suportado…</button>
+    </div>
+    <div class="menu" id="mExport" hidden>
+      <button data-x="png"><i data-fi="image"></i>Imagem PNG</button>
+      <button data-x="svg"><i data-fi="pen"></i>Imagem vetorial SVG</button>
+      <button data-x="pdf"><i data-fi="document"></i>PDF (imprimir)</button>
+      <hr />
+      <button data-x="json"><i data-fi="save"></i>Este mapa (.json)</button>
+      <button data-x="md"><i data-fi="markdown"></i>Markdown (.md)</button>
+      <button data-x="txt"><i data-fi="list"></i>Texto em tópicos (.txt)</button>
+      <button data-x="mm"><i data-fi="tree"></i>FreeMind / MindMeister (.mm)</button>
+      <hr />
+      <button data-x="all">
+        <i data-fi="database"></i>Backup de todos os mapas<br /><small
+          >arquivo .json para guardar no OneDrive</small
+        >
+      </button>
+    </div>
+
+    <div id="scrim"></div>
+    <aside id="side">
+      <div class="shead">Meus mapas<button id="bSideClose" title="Fechar">✕</button></div>
+      <div class="stabs">
+        <button data-t="maps" class="on">Mapas</button><button data-t="tasks">Tarefas</button>
+      </div>
+      <div class="pane" id="paneMaps">
+        <div class="ptop">
+          <button class="btnp" id="bNewMap">＋ Novo mapa</button
+          ><input id="mapFilter" placeholder="Filtrar mapas…" autocomplete="off" />
+        </div>
+        <div id="mapList"></div>
+        <div class="sfoot">
+          <button id="bBackup" title="Baixar backup de todos os mapas">Backup</button
+          ><button id="bRestore" title="Importar backup ou arquivo">Restaurar</button>
+        </div>
+      </div>
+      <div class="pane" id="paneTasks" hidden>
+        <div class="ptop">
+          <select id="taskFilter">
+            <option value="open">Tarefas em aberto</option>
+            <option value="all">Todas as tarefas</option>
+            <option value="late">Atrasadas</option>
+          </select>
+        </div>
+        <div id="taskList"></div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <div id="canvas">
+        <div id="world">
+          <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="nodes"></div>
+        </div>
+        <div class="hintbar" id="hint" hidden></div>
+        <div class="zhint">Arraste o fundo para mover · Ctrl + roda para zoom · Duplo clique para editar</div>
+      </div>
+      <div id="tl" class="fcard">
+        <button class="ib" id="bSide" data-menu title="Meus mapas e tarefas">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <button class="ib" id="bMenu" data-menu title="Menu">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="5.5" cy="12" r="1.3" fill="currentColor" />
+            <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+            <circle cx="18.5" cy="12" r="1.3" fill="currentColor" />
+          </svg>
+        </button>
+        <span class="vsep"></span>
+        <input id="mapTitle" title="Clique para renomear o mapa" spellcheck="false" autocomplete="off" />
+        <span id="status" class="status" title="Salvo neste navegador">☁</span>
+        <button class="ib" id="bThemes" title="Temas e cores">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"
+            />
+            <circle cx="7.5" cy="11" r="1.1" />
+            <circle cx="10" cy="7" r="1.1" />
+            <circle cx="14.5" cy="7" r="1.1" />
+          </svg>
+        </button>
+        <div class="search" id="searchBox">
+          <button class="ib" id="bSearch" title="Buscar (Ctrl+F)">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M20 20l-4.2-4.2" />
+            </svg></button
+          ><input id="q" placeholder="Buscar…" autocomplete="off" /><span id="qn"></span>
+        </div>
+      </div>
+      <div id="tr">
+        <div class="fcard">
+          <button class="ib" id="bUndo" title="Desfazer (Ctrl+Z)">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 14L4 9l5-5" />
+              <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+            </svg></button
+          ><button class="ib" id="bRedo" title="Refazer (Ctrl+Y)">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 14l5-5-5-5" />
+              <path d="M20 9H9a5 5 0 0 0 0 10h3" />
+            </svg>
+          </button>
+        </div>
+        <div class="fcard">
+          <button class="ib" id="bImport" data-menu title="Importar">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 15V4" />
+              <path d="M7 9l5-5 5 5" />
+              <path d="M5 19.5h14" />
+            </svg></button
+          ><button class="ib" id="bExport" data-menu title="Exportar">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 4v11" />
+              <path d="M7 10l5 5 5-5" />
+              <path d="M5 19.5h14" />
+            </svg></button
+          ><button class="ib" id="bPresent" title="Apresentar">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="12" rx="2" />
+              <path d="M10 8l4 2-4 2z" />
+              <path d="M12 16v4M8 20h8" />
+            </svg></button
+          ><button class="ib" id="bZen" title="Modo foco (Ctrl+Shift+F)">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="br" class="fcard">
+        <button class="vchip" id="bView" data-menu title="Modo de visualização e layout">
+          <span id="viewIco"></span><span id="viewLbl">Vista do mapa</span
+          ><svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        <span class="vsep"></span>
+        <button class="ib" id="bZo" title="Diminuir zoom">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12h14" />
+          </svg></button
+        ><button class="tb" id="bZr" title="Ajustar à tela">100%</button
+        ><button class="ib" id="bZi" title="Aumentar zoom">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+        <span class="vsep"></span>
+        <button class="ib" id="bLevels" data-menu title="Níveis visíveis">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3l9 5-9 5-9-5z" />
+            <path d="M3 13l9 5 9-5" />
+          </svg>
+        </button>
+      </div>
+      <div id="focusChip" class="chip" hidden></div>
+      <div id="ftb" hidden></div>
+      <div id="pop" hidden></div>
+      <div id="marq" hidden></div>
+      <button class="plus" id="plusC" title="Novo subtópico (Tab)" hidden>+</button>
+      <button class="plus" id="plusC2" title="Novo subtópico à esquerda" hidden>+</button>
+      <button class="plus" id="plusS" title="Novo tópico irmão (Enter)" hidden>+</button>
+      <div id="outline" hidden></div>
+      <div id="zenBar">
+        <button id="zZo" title="Diminuir zoom">−</button><button id="zZr" title="Ajustar à tela">100%</button
+        ><button id="zZi" title="Aumentar zoom">＋</button
+        ><button class="zx" id="zExit" title="Sair do modo foco (Ctrl+Shift+F)">✕ Sair do modo foco</button>
+      </div>
+      <div id="pres">
+        <button id="pPrev" title="Anterior (←)">◀</button><span id="presCount"></span
+        ><button id="pNext" title="Próximo (→)">▶</button><button id="pExit">Sair (Esc)</button>
+      </div>
+    </main>
+
+    <input type="file" id="fImport" hidden accept=".json,.md,.markdown,.txt,.mm,.opml,.xml,.png,.svg" />
+    <input type="file" id="fImg" hidden accept="image/*" />
+    <input type="file" id="fFile" hidden />
+    <dialog id="themesDlg">
+      <div class="dlg">
+        <button class="close" onclick="this.closest('dialog').close()">✕</button>
+        <h2>Temas e padrão de cores</h2>
+        <div class="tmgr">
+          <div id="tmList"></div>
+          <div id="tmEdit"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="help">
+      <div class="dlg">
+        <button class="close" onclick="this.closest('dialog').close()">✕</button>
+        <h2>Atalhos e dicas</h2>
+        <table>
+          <tr>
+            <td><kbd>Tab</kbd> / <kbd>Insert</kbd></td>
+            <td>Novo subtópico</td>
+          </tr>
+          <tr>
+            <td><kbd>Enter</kbd></td>
+            <td>Novo tópico irmão (<kbd>Shift</kbd>+<kbd>Enter</kbd>: subtópico)</td>
+          </tr>
+          <tr>
+            <td>Digitar / <kbd>F2</kbd> / duplo clique</td>
+            <td>Editar texto (<kbd>Shift</kbd>+<kbd>Enter</kbd> quebra linha)</td>
+          </tr>
+          <tr>
+            <td><kbd>Delete</kbd></td>
+            <td>Excluir tópico ou conexão</td>
+          </tr>
+          <tr>
+            <td><kbd>Espaço</kbd></td>
+            <td>Recolher / expandir</td>
+          </tr>
+          <tr>
+            <td>Setas</td>
+            <td>Navegar entre tópicos</td>
+          </tr>
+          <tr>
+            <td><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></td>
+            <td>Mudar a ordem do tópico</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td>
+            <td>Desfazer / refazer</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td>
+            <td>Copiar, recortar e colar ramos (colar texto em tópicos cria vários)</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+<kbd>A</kbd></td>
+            <td>Selecionar todos os tópicos (a barra flutuante edita todos de uma vez)</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>/<kbd>Shift</kbd>+clique</td>
+            <td>Adicionar ou remover um tópico da seleção</td>
+          </tr>
+          <tr>
+            <td><kbd>Shift</kbd>+arrastar no fundo</td>
+            <td>Selecionar uma área (<kbd>Ctrl</kbd>+arrastar soma à seleção)</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+<kbd>D</kbd></td>
+            <td>Duplicar ramo</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+<kbd>B</kbd> / <kbd>Ctrl</kbd>+<kbd>I</kbd></td>
+            <td>Negrito / itálico</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+<kbd>F</kbd></td>
+            <td>Buscar (Enter vai para o próximo)</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td>
+            <td>Entrar / sair do modo foco (só o mapa na tela; F11 deixa o navegador em tela cheia)</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd>+roda do mouse</td>
+            <td>Zoom</td>
+          </tr>
+          <tr>
+            <td>Arrastar tópico</td>
+            <td>Soltar no meio = virar subtópico; na borda de cima/baixo = antes/depois</td>
+          </tr>
+          <tr>
+            <td>Colar imagem</td>
+            <td>Com um tópico selecionado, <kbd>Ctrl</kbd>+<kbd>V</kbd> anexa a imagem</td>
+          </tr>
+          <tr>
+            <td>▶ Apresentar</td>
+            <td>Setas / Espaço avançam, <kbd>Esc</kbd> sai</td>
+          </tr>
+        </table>
+        <p class="hint" style="font-size: 12px">
+          Os mapas ficam salvos automaticamente neste navegador. Para não perder nada (ou levar para outro
+          PC), use <b>Exportar → Backup de todos os mapas</b> e guarde o arquivo no OneDrive.
+        </p>
+      </div>
+    </dialog>
+    <div id="toast"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

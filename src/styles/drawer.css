@@ -1,0 +1,171 @@
+#side {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 290px;
+  max-width: 88vw;
+  z-index: 40;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(-105%);
+  transition: transform 0.2s ease;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+body.sbopen #side {
+  transform: none;
+}
+.stabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 8px 0;
+}
+.stabs button {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 7px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stabs button.on {
+  color: var(--text);
+  border-bottom-color: var(--sel);
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.pane[hidden] {
+  display: none;
+}
+.ptop {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.btnp {
+  border: 0;
+  background: var(--sel);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 600;
+}
+.btnp:hover {
+  filter: brightness(1.07);
+}
+#mapList,
+#taskList {
+  flex: 1;
+  overflow: auto;
+  padding: 0 6px 8px;
+}
+.mi {
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+}
+.mi:hover {
+  background: var(--hover);
+}
+.mi.on {
+  background: color-mix(in srgb, var(--sel) 13%, transparent);
+}
+.mt {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 4px;
+}
+.mi:hover .mt {
+  padding-right: 78px;
+}
+.md {
+  color: var(--muted);
+  font-size: 11px;
+}
+.ma {
+  position: absolute;
+  right: 6px;
+  top: 7px;
+  display: none;
+  gap: 1px;
+}
+.mi:hover .ma {
+  display: flex;
+}
+.ma button {
+  border: 0;
+  background: var(--panel);
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+.ma button:hover {
+  background: var(--line);
+}
+.sfoot {
+  border-top: 1px solid var(--line);
+  padding: 8px;
+  display: flex;
+  gap: 6px;
+}
+.sfoot button,
+.btn {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  border-radius: 8px;
+  padding: 7px 8px;
+}
+.sfoot button:hover,
+.btn:hover {
+  background: var(--hover);
+}
+.ti {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ti:hover {
+  background: var(--hover);
+}
+.ti input {
+  margin-top: 2px;
+}
+.ti .tt {
+  font-weight: 600;
+}
+.ti.done .tt {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.ti .tm {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ti .tm.late {
+  color: var(--danger);
+  font-weight: 600;
+}
+.empty {
+  color: var(--muted);
+  padding: 16px 10px;
+  text-align: center;
+}

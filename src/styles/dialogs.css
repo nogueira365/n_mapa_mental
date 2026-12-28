@@ -1,0 +1,76 @@
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 80px;
+  transform: translate(-50%, 20px);
+  background: #111827;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s;
+  z-index: 100;
+  max-width: 90vw;
+}
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 0;
+  max-width: 640px;
+  width: 92vw;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+.dlg {
+  padding: 18px 22px;
+}
+.dlg h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.dlg table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dlg td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.dlg td:first-child {
+  white-space: nowrap;
+  width: 42%;
+}
+kbd {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font:
+    12px Consolas,
+    monospace;
+}
+.dlg .close {
+  float: right;
+  border: 0;
+  background: none;
+  font-size: 18px;
+}
+@media (max-width: 900px) {
+  #viewLbl {
+    display: none;
+  }
+  #mapTitle {
+    max-width: 140px;
+  }
+}

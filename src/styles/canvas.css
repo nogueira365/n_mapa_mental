@@ -1,0 +1,299 @@
+#main {
+  position: fixed;
+  inset: 0;
+}
+#canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--canvas);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+#canvas.panning {
+  cursor: grabbing;
+}
+#canvas.connecting,
+#canvas.connecting .node {
+  cursor: crosshair;
+}
+#world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+#world.anim {
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+#edges {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.relhit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.jx {
+  pointer-events: all;
+  cursor: pointer;
+}
+.jx .jr {
+  transition: stroke-width 0.12s;
+}
+.jx:hover .jr {
+  stroke-width: 3.4;
+}
+.rel.sel .relline {
+  stroke: var(--sel);
+  stroke-width: 2.5;
+}
+.rel.sel text {
+  fill: var(--sel);
+}
+.node {
+  position: absolute;
+  width: max-content;
+  max-width: 280px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.node .nrow {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.ntext {
+  min-width: 1ch;
+  outline: none;
+}
+.ntext:empty::before {
+  content: 'Tópico';
+  opacity: 0.4;
+}
+.node.l0 {
+  background: var(--rootbg, var(--root, #1f3a68));
+  color: var(--rootText, #fff);
+  padding: 12px 22px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.node.l0.rs-rect {
+  border-radius: 4px;
+}
+.node.l0.rs-pill {
+  border-radius: 999px;
+  padding: 12px 28px;
+}
+.node.l1 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.sh-round,
+.sh-rect,
+.sh-pill {
+  background: color-mix(in srgb, var(--c) 14%, var(--nodebg));
+  border: 2px solid var(--c);
+  padding: 6px 13px;
+  border-radius: 10px;
+}
+.sh-rect {
+  border-radius: 3px;
+}
+.sh-pill {
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+.sh-fill {
+  background: var(--c);
+  border: 2px solid var(--c);
+  color: #fff;
+  padding: 6px 13px;
+  border-radius: 8px;
+}
+.sh-fill .nmeta {
+  color: rgba(255, 255, 255, 0.85);
+}
+.l2.sh-round,
+.l2.sh-rect,
+.l2.sh-fill {
+  padding: 3px 9px;
+  border-width: 1.5px;
+}
+.l2.sh-pill {
+  padding: 3px 12px;
+  border-width: 1.5px;
+}
+.sh-line {
+  padding: 3px 5px;
+  border-bottom: 2px solid var(--c);
+}
+.sh-none {
+  padding: 3px 5px;
+}
+.node.u .ntext {
+  text-decoration: underline;
+}
+.node.s .ntext {
+  text-decoration: line-through;
+}
+.node.b .ntext {
+  font-weight: 800;
+}
+.node.i .ntext {
+  font-style: italic;
+}
+.fs-s .nrow {
+  font-size: 0.85em;
+}
+.fs-l .nrow {
+  font-size: 1.3em;
+}
+.nimg {
+  display: block;
+  max-width: 220px;
+  border-radius: 6px;
+  margin: 2px auto 6px;
+  pointer-events: none;
+}
+.nmeta {
+  font-size: 11px;
+  font-weight: 400;
+  font-style: normal;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.l0 .nmeta {
+  color: rgba(255, 255, 255, 0.85);
+}
+.nmeta.late {
+  color: var(--danger);
+  font-weight: 600;
+}
+.chk {
+  cursor: pointer;
+}
+.nbadge {
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.node.done .ntext {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.node.sel {
+  outline: 2.5px solid var(--sel);
+  outline-offset: 3px;
+}
+.node.l2.sel {
+  border-radius: 3px;
+}
+.node.editing,
+.node.editing .ntext {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.node.hit {
+  box-shadow: 0 0 0 4px #fcd34d;
+}
+.node.connsrc {
+  outline: 2.5px dashed var(--sel);
+  outline-offset: 3px;
+}
+.node.dragging {
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 5;
+}
+.node.drop-in {
+  outline: 3px dashed var(--sel);
+  outline-offset: 3px;
+}
+.node.drop-before {
+  box-shadow: 0 -5px 0 -1px var(--sel);
+}
+.node.drop-after {
+  box-shadow: 0 5px 0 -1px var(--sel);
+}
+.lay-org .node.drop-before {
+  box-shadow: -5px 0 0 -1px var(--sel);
+}
+.lay-org .node.drop-after {
+  box-shadow: 5px 0 0 -1px var(--sel);
+}
+.tog {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--nodebg);
+  border: 1.5px solid var(--c);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s;
+  cursor: pointer;
+}
+.dr > .tog {
+  right: -24px;
+}
+.dl > .tog {
+  left: -24px;
+}
+.sh-line > .tog {
+  top: 100%;
+}
+.dd > .tog {
+  top: auto;
+  bottom: -24px;
+  margin-top: 0;
+  left: 50%;
+  margin-left: -9px;
+}
+.node:hover > .tog,
+.node.sel > .tog,
+.node.collapsed > .tog {
+  opacity: 1;
+}
+.hintbar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--sel);
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+.hintbar[hidden] {
+  display: none;
+}
+.zhint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  pointer-events: none;
+}

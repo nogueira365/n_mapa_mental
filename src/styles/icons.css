@@ -1,0 +1,106 @@
+svg.fic {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -0.2em;
+}
+.nrow {
+  align-items: center !important;
+}
+.nicon svg.fic {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--c);
+}
+.l0 .nicon svg.fic,
+.sh-fill .nicon svg.fic {
+  color: currentColor;
+}
+.nbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.l0 .nbadge,
+.sh-fill .nbadge {
+  color: inherit;
+  opacity: 0.85;
+}
+.nbadge svg.fic {
+  width: 14px;
+  height: 14px;
+}
+.chk {
+  display: inline-flex;
+}
+.chk svg.fic {
+  width: 16px;
+  height: 16px;
+}
+.nmeta svg.fic {
+  width: 12px;
+  height: 12px;
+  margin-right: 2px;
+  vertical-align: -2px;
+}
+.tm svg.fic {
+  width: 12px;
+  height: 12px;
+  margin-right: 2px;
+  vertical-align: -2px;
+}
+.menu svg.mic {
+  width: 18px;
+  height: 18px;
+  margin-right: 9px;
+  vertical-align: -4px;
+  color: var(--muted);
+}
+.plist button svg.fic {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.plist button.danger svg.fic {
+  color: var(--danger);
+}
+.ficons .ic {
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 0;
+}
+.ficons .ic svg.fic {
+  width: 20px;
+  height: 20px;
+}
+.ma button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ma button svg.fic {
+  width: 14px;
+  height: 14px;
+}
+.oicon {
+  display: inline-flex;
+}
+.obadge {
+  display: inline-flex;
+  color: var(--muted);
+}
+.fl span svg.fic {
+  color: var(--muted);
+}
+#pop .icons {
+  grid-template-columns: repeat(9, 1fr);
+}
+#pop .ic[hidden],
+#pop .icons[hidden],
+#pop h5[hidden] {
+  display: none;
+}

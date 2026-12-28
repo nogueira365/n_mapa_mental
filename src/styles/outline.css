@@ -1,0 +1,77 @@
+#outline {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--canvas);
+  padding: 28px 16px;
+}
+#outline[hidden],
+#canvas[hidden] {
+  display: none;
+}
+.ol {
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.orow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 4px 1px calc(var(--d) * 26px + 4px);
+  border-radius: 6px;
+}
+.orow.sel {
+  background: color-mix(in srgb, var(--sel) 9%, transparent);
+}
+.obul {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: none;
+  color: var(--c);
+  font-size: 13px;
+  flex: none;
+  border-radius: 5px;
+}
+.obul:hover {
+  background: var(--hover);
+}
+.ol .otext {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 5px 4px;
+  border-radius: 5px;
+  min-width: 0;
+}
+.ol .otext:focus {
+  box-shadow: none;
+  background: var(--panel2);
+}
+.ol .oroot {
+  font-size: 18px;
+  font-weight: 700;
+}
+.orow.done .otext {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.ocnt {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 0 7px;
+}
+.ohint {
+  max-width: 860px;
+  margin: 10px auto;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
