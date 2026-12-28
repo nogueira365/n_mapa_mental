@@ -1,6 +1,6 @@
 /** Temas prontos, padrões de tema (TDEF) e paletas/opções usadas na formatação. */
 /** Tema usado em novos mapas quando o usuário não escolheu outro padrão. */
-export const DEFAULT_THEME = 'monoRoxo';
+export const DEFAULT_THEME = 'vivoMono';
 export const THEMES = {
   navy: {
     name: 'Navy',

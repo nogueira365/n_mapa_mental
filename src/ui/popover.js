@@ -744,7 +744,9 @@ $('#ftb').addEventListener('click', (e) => {
 ['#plusC', '#plusC2', '#plusS'].forEach((s) => ($(s).innerHTML = fi('plus')));
 $('#plusC').onclick = () => {
   closePop();
-  addChild(S.sel, viewRoot() === S.map.root && S.sel === S.map.root.id ? 'right' : undefined);
+  // Só no layout de dois lados o botão define o lado; nos outros, o app equilibra
+  // para o mapa ficar bem distribuído se o layout for trocado depois.
+  addChild(S.sel, curLayout() === 'map' && S.sel === S.map.root.id ? 'right' : undefined);
 };
 $('#plusC2').onclick = () => {
   closePop();

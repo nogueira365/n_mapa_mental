@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ensureSides, normalizeMap, reid, walk } from '../src/core/model.js';
+import { ensureSides, newMap, normalizeMap, reid, walk } from '../src/core/model.js';
 import { DEFAULT_THEME } from '../src/config/themes.js';
 
 const ids = (n) => {
@@ -63,5 +63,11 @@ describe('reid / ensureSides', () => {
     const m = { root: { children: [{ side: 'left' }, {}, {}] } };
     ensureSides(m);
     expect(m.root.children.map((c) => c.side)).toEqual(['left', 'left', 'right']);
+  });
+});
+
+describe('newMap', () => {
+  it('começa com os ramos à direita e no tema padrão', () => {
+    expect(newMap('Teste')).toMatchObject({ layout: 'right', theme: DEFAULT_THEME, root: { text: 'Teste' } });
   });
 });

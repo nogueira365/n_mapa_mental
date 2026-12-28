@@ -28,7 +28,7 @@ export const kids = (n) => (n.collapsed ? [] : n.children);
 export function newMap(title) {
   return {
     id: uid(),
-    layout: 'map',
+    layout: 'right',
     theme: themeExists(prefs.defaultTheme) ? prefs.defaultTheme : DEFAULT_THEME,
     root: { id: uid(), text: title || 'Novo mapa', children: [] },
     links: [],

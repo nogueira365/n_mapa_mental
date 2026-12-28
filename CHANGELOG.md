@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.1] - 2026-12-28
+
+### Alterado
+
+- O tema padrão de novos mapas passou de Mono Roxo para Vivo Monocromático, para quem não escolheu outro.
+- Mapas novos começam no layout Lógico, com os ramos à direita.
+
 ## [1.3.0] - 2026-12-28
 
 ### Adicionado

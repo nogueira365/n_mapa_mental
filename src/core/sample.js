@@ -39,5 +39,5 @@ export function sampleMap() {
     ],
     { size: 's', lineW: '2' }, // a espessura da linha vale para o mapa inteiro
   );
-  return { ...newMap(), layout: 'right', theme: 'vivoMono', root };
+  return { ...newMap(), theme: 'vivoMono', root };
 }
