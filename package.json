@@ -1,8 +1,8 @@
 {
-  "name": "mapas-mentais",
-  "version": "1.1.1",
+  "name": "n_mapa_mental",
+  "version": "1.2.0",
   "private": true,
-  "description": "Aplicativo local de mapas mentais (estilo MindMeister) que roda no navegador, sem servidor e sem instalação.",
+  "description": "Aplicativo local de mapas mentais que roda no navegador, sem servidor e sem instalação.",
   "type": "module",
   "scripts": {
     "dev": "vite",

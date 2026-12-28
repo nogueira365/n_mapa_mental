@@ -5,7 +5,7 @@ import { S } from '../core/state.js';
 export const b64enc = (s) => btoa(unescape(encodeURIComponent(s))),
   b64dec = (b) => decodeURIComponent(escape(atob(b)));
 export const mapPayload = () =>
-  JSON.stringify({ app: 'mapas-mentais', version: 1, ...S.map, themeData: CUSTOM[S.map.theme] || undefined });
+  JSON.stringify({ app: 'n_mapa_mental', version: 1, ...S.map, themeData: CUSTOM[S.map.theme] || undefined });
 export const CRC = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {

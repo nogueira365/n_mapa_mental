@@ -20,7 +20,7 @@
       "script": "build",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": [],
-      "detail": "Gera dist/MindMap.html (arquivo único)"
+      "detail": "Gera dist/n_mapa_mental.html (arquivo único)"
     },
     {
       "label": "test",

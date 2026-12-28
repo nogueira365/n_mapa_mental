@@ -213,7 +213,7 @@ export function doExport(x) {
           new Blob(
             [
               JSON.stringify(
-                { app: 'mapas-mentais', version: 1, ...S.map, themeData: CUSTOM[S.map.theme] || undefined },
+                { app: 'n_mapa_mental', version: 1, ...S.map, themeData: CUSTOM[S.map.theme] || undefined },
                 null,
                 1,
               ),
@@ -241,7 +241,7 @@ export function doExport(x) {
           new Blob(
             [
               JSON.stringify({
-                app: 'mapas-mentais',
+                app: 'n_mapa_mental',
                 version: 1,
                 exported: new Date().toISOString(),
                 themes: CUSTOM,

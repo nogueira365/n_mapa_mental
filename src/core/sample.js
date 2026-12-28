@@ -4,7 +4,7 @@ import { today, uid } from './utils.js';
 
 export function sampleMap() {
   const N = (text, ch = [], x = {}) => ({ id: uid(), text, children: ch, ...x });
-  const root = N('Bem-vindo ao Mapas Mentais', [
+  const root = N('Bem-vindo ao n_mapa_mental', [
     N(
       'Atalhos de teclado',
       [

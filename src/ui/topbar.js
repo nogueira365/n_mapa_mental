@@ -12,7 +12,7 @@ export function renderTop() {
     mt.value = title;
     mt.size = Math.max(6, Math.min(40, title.length + 1));
   }
-  document.title = title + ' · Mapas Mentais';
+  document.title = title + ' · n_mapa_mental';
   $('#bUndo').disabled = !S.undo.length;
   $('#bRedo').disabled = !S.redo.length;
   const zen = document.body.classList.contains('zen'),

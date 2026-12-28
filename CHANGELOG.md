@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-28
+
+### Alterado
+
+- O app passa a se chamar **n_mapa_mental**, e o build gera `dist/n_mapa_mental.html`.
+- Os formatos de arquivo e os dados salvos continuam os mesmos: mapas, backups, PNG/SVG e a pasta sincronizada das versões anteriores seguem funcionando.
+
 ## [1.1.1] - 2026-12-28
 
 ### Corrigido

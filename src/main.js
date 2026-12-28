@@ -1,5 +1,5 @@
 /**
- * Ponto de entrada do aplicativo Mapas Mentais.
+ * Ponto de entrada do aplicativo n_mapa_mental.
  *
  * Ordem de carregamento:
  *  1. estilos;
