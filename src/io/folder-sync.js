@@ -14,7 +14,8 @@
  *    que os outros computadores também o excluam em vez de enviá-lo de novo. Se o
  *    mapa foi editado em outro lugar depois da exclusão, a edição vence e ele volta.
  */
-import { ensureSides, newMap } from '../core/model.js';
+import { CUSTOM } from '../config/theme-store.js';
+import { newMap, normalizeMap } from '../core/model.js';
 import { addMapToStore, flushSave, openMap, saveIndex } from '../core/persistence.js';
 import { S } from '../core/state.js';
 import { LS } from '../core/storage.js';
@@ -88,6 +89,9 @@ function setState(st, err = '') {
 /** Na abertura do app: reaproveita a pasta escolhida antes, se o navegador ainda permitir. */
 export async function initSync() {
   if (!syncSupported) return;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && SYNC.state === 'ok') syncNow({ quiet: true });
+  });
   try {
     const dir = await idbGet('dir');
     if (!dir) return;
@@ -98,9 +102,6 @@ export async function initSync() {
   } catch (e) {
     setState('error', e.message);
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && SYNC.state === 'ok') syncNow({ quiet: true });
-  });
 }
 
 /** Abre o seletor de pastas (precisa vir de um clique). */
@@ -174,7 +175,8 @@ async function doWrite(id) {
   if (!m) return;
   const old = files[id],
     name = fileNameFor(id, m.root.text);
-  await writeFile(name, m);
+  // Leva junto o tema personalizado, que só existe neste navegador.
+  await writeFile(name, { ...m, themeData: CUSTOM[m.theme] });
   if (old && old !== name) await removeFile(old);
   files[id] = name;
   saveFiles();
@@ -313,9 +315,8 @@ export function syncNow({ quiet = false } = {}) {
       for (const [id, { name }] of remote) files[id] = name;
       const dropped = dropLocal(plan.dropLocal);
       for (const id of plan.pull) {
-        const { m } = remote.get(id);
-        m.links = m.links || [];
-        ensureSides(m);
+        if (id === S.map?.id && S.editing) continue; // texto sendo digitado: fica para a próxima
+        const m = normalizeMap(remote.get(id).m, { keepIds: true });
         LS.set('mm.map.' + id, m);
         const e = S.index.find((x) => x.id === id),
           title = m.root.text || 'Sem título';
@@ -331,6 +332,8 @@ export function syncNow({ quiet = false } = {}) {
       }
       saveFiles();
       saveIndex();
+      // Reabre já, antes de qualquer espera, para uma edição nova não partir da versão antiga
+      if (reloadCurrent) openMap(S.map.id);
       // 3) Aplica na pasta: remove excluídos e envia o que só existe (ou está mais novo) no navegador
       for (const id of plan.dropRemote) await removeFile(remote.get(id).name);
       for (const id of plan.dropRemote) delete files[id];
@@ -340,12 +343,10 @@ export function syncNow({ quiet = false } = {}) {
       const sent = plan.push.length;
       SYNC.last = Date.now();
       setState('ok');
-      if (reloadCurrent) {
-        openMap(S.map.id);
-        toast('Este mapa foi atualizado com a versão mais recente da pasta');
-      } else renderSidebar();
+      renderSidebar();
+      if (reloadCurrent) toast('Este mapa foi atualizado com a versão mais recente da pasta');
       if (dropped) toast(`${dropped} mapa(s) excluído(s) em outro computador`, 5000);
-      else if (!quiet && (added || updated || sent))
+      else if (!quiet && !reloadCurrent && (added || updated || sent))
         toast(
           [
             added && `${added} mapa(s) trazido(s) da pasta`,

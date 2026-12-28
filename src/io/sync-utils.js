@@ -1,5 +1,7 @@
 /** Funções puras da sincronização com pasta (testáveis sem navegador). */
 
+import { isSafeId } from '../core/sanitize.js';
+
 /** Título do mapa → nome de arquivo válido no Windows/macOS. */
 export function safeName(title) {
   const t = String(title || 'Sem título')
@@ -16,7 +18,7 @@ export function isMapData(m) {
   return !!(
     m &&
     typeof m === 'object' &&
-    typeof m.id === 'string' &&
+    isSafeId(m.id) &&
     m.root &&
     typeof m.root === 'object' &&
     Array.isArray(m.root.children)

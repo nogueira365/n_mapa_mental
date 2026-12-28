@@ -1,6 +1,6 @@
 {
   "name": "n_mapa_mental",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Aplicativo local de mapas mentais que roda no navegador, sem servidor e sem instalação.",
   "type": "module",
@@ -26,6 +26,6 @@
     "prettier": "^3.10.1",
     "vite": "^6.4.6",
     "vite-plugin-singlefile": "^2.3.4",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }

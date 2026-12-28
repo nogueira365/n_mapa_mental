@@ -31,7 +31,7 @@ export function sampleMap() {
     N(
       'Recursos',
       [
-        N('Cores, ícones e estilos no painel à direita'),
+        N('Cores, ícones e estilos: clique em um tópico'),
         N('Notas e links', [], {
           note: 'As notas aceitam textos longos.\nO ícone 📝 indica que o tópico tem nota.',
           link: 'https://pt.wikipedia.org/wiki/Mapa_mental',

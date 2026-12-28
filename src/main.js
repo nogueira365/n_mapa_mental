@@ -27,7 +27,7 @@ import './events/canvas.js';
 import './events/keyboard.js';
 
 import { fi } from './config/icons.js';
-import { addMapToStore, loadIndex, openMap, setStatus } from './core/persistence.js';
+import { addMapToStore, loadIndex, openMap, setStatus, watchOtherTabs } from './core/persistence.js';
 import { sampleMap } from './core/sample.js';
 import { S } from './core/state.js';
 import { LS } from './core/storage.js';
@@ -43,12 +43,12 @@ function init() {
   buildToolbar();
   applyDark();
   loadIndex();
-  S.index = S.index.filter((e) => LS.get('mm.map.' + e.id, null));
   if (!S.index.length) addMapToStore(sampleMap());
   const last = LS.get('mm.last', null);
   openMap(S.index.some((e) => e.id === last) ? last : S.index[0].id);
   onSyncChange(() => setStatus());
   initSync();
+  watchOtherTabs();
 }
 
 init();

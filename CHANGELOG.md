@@ -2,6 +2,32 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.2.1] - 2026-12-28
+
+### Segurança
+
+- Arquivos importados e mapas da pasta sincronizada são validados antes de aparecer na tela. Antes, um arquivo mal-intencionado podia executar código.
+- Links do tipo `javascript:` e `data:` não são mais abertos.
+- Dependências de desenvolvimento atualizadas, sem vulnerabilidades conhecidas.
+
+### Corrigido
+
+- Recortar (Ctrl+X) com vários tópicos selecionados excluía todos e guardava só um. Copiar e recortar agora levam todos.
+- A cópia de um tópico compartilhava comentários e anexos com o original.
+- Com duas abas abertas, um mapa podia sumir da lista. As abas agora se atualizam, e mapas fora da lista são recuperados.
+- Um tema importado incompleto podia impedir o app de abrir.
+- Focar em um ramo recolhido escondia os subtópicos sem opção de abrir.
+- Alt+↑/↓ no 1º nível trocava com tópicos do outro lado e parecia não funcionar.
+- A barra de formatação ficava atrás dos painéis do topo.
+- Temas personalizados não acompanhavam o mapa na sincronização.
+- A pasta conectada durante o uso só era relida depois de recarregar a página.
+- Abrir e fechar a janela de temas, ou usar a busca, marcava o mapa como alterado.
+- Notas do FreeMind perdiam as quebras de linha, e caracteres de controle invalidavam SVG e `.mm`.
+- Links para pastas de rede (`\\servidor\pasta`) e do computador não abriam.
+- Importar sem espaço no navegador mostrava sucesso; agora há um aviso.
+- Esc fecha menus e a gaveta, e os atalhos não alteram o mapa com a gaveta aberta.
+- Na visão em lista, o texto digitado antes de Enter ou Tab agora pode ser desfeito.
+
 ## [1.2.0] - 2026-12-28
 
 ### Alterado

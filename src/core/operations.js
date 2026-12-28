@@ -1,9 +1,11 @@
 /** Operações de edição da árvore: criar, excluir, mover, copiar, conectar... */
 import { commit } from './history.js';
 import { balanceSide, contains, find, reid, walk } from './model.js';
+import { scheduleSave } from './persistence.js';
 import { S } from './state.js';
 import { clone, uid } from './utils.js';
 import { startEdit } from '../features/editing.js';
+import { targets } from '../features/selection.js';
 import { toText } from '../io/formats.js';
 import { render } from '../render/render.js';
 import { fitSoon } from '../render/viewport.js';
@@ -111,19 +113,28 @@ export function reorder(delta) {
   if (!f || !f.parent) return;
   const a = f.parent.children,
     i = a.indexOf(f.node),
-    j = i + delta;
+    // No layout de dois lados, a ordem que se vê é a dos tópicos do mesmo lado.
+    bySide = f.parent === S.map.root && curLayout() === 'map';
+  let j = i + delta;
+  while (bySide && a[j] && a[j].side !== f.node.side) j += delta;
   if (j < 0 || j >= a.length) return;
   commit(() => {
     a.splice(i, 1);
     a.splice(j, 0, f.node);
   });
 }
+/** Abre os ramos até o tópico. Devolve true se algum estava recolhido. */
 export function expandPath(id) {
-  let f = find(id);
+  let f = find(id),
+    changed = false;
   while (f && f.parent) {
-    f.parent.collapsed = false;
+    if (f.parent.collapsed) {
+      f.parent.collapsed = false;
+      changed = true;
+    }
     f = find(f.parent.id);
   }
+  return changed;
 }
 export function expandLevel(lv) {
   commit(() =>
@@ -137,26 +148,46 @@ export function expandLevel(lv) {
   fitSoon();
 }
 export function copySel(cut) {
-  const f = S.sel && find(S.sel);
-  if (!f) return;
-  S.clip = clone(f.node);
-  S.clipText = toText(f.node);
+  if (!S.sel || !find(S.sel)) return;
+  const all = topTargets(),
+    // O tópico central não pode ser recortado; numa seleção múltipla, ele é ignorado.
+    list = all.length > 1 ? all.filter((n) => n !== viewRoot()) : all;
+  if (cut && list[0] === viewRoot()) {
+    toast('O tópico central não pode ser recortado');
+    return;
+  }
+  S.clip = list.map(clone);
+  S.clipText = list.map(toText).join('\n');
   try {
     navigator.clipboard?.writeText(S.clipText).catch(() => {});
   } catch (e) {}
-  if (cut && f.parent) deleteSel();
-  toast(cut ? 'Ramo recortado' : 'Ramo copiado');
+  if (cut) deleteSel();
+  const n = list.length;
+  toast(n > 1 ? `${n} ramos ${cut ? 'recortados' : 'copiados'}` : cut ? 'Ramo recortado' : 'Ramo copiado');
 }
-export function pasteNode(node, pid) {
+/** Tópicos selecionados, sem os que já estão dentro de outro selecionado. */
+function topTargets() {
+  const T = targets(),
+    ids = new Set(T.map((n) => n.id));
+  const inside = (n) => {
+    for (let p = find(n.id).parent; p; p = find(p.id).parent)
+      if (p !== viewRoot() && ids.has(p.id)) return true;
+    return false;
+  };
+  return T.filter((n) => !inside(n));
+}
+export function pasteNodes(nodes, pid) {
   const f = find(pid || S.sel || viewRoot().id);
-  if (!f) return;
-  const c = reid(node);
+  if (!f || !nodes.length) return;
+  const copies = nodes.map(reid);
   commit(() => {
-    delete c.side;
-    if (f.node === S.map.root) c.side = balanceSide();
+    copies.forEach((c) => {
+      delete c.side;
+      if (f.node === S.map.root) c.side = balanceSide();
+      f.node.children.push(c);
+    });
     f.node.collapsed = false;
-    f.node.children.push(c);
-    S.sel = c.id;
+    S.sel = copies[0].id;
   });
 }
 export function duplicateSel() {
@@ -171,7 +202,15 @@ export function duplicateSel() {
 }
 export function setFocus(id) {
   S.focusId = !id || id === S.map.root.id ? null : id;
-  if (S.focusId) S.sel = S.focusId;
+  if (S.focusId) {
+    S.sel = S.focusId;
+    // A raiz da visão não tem o círculo de expandir; recolhida, o ramo ficaria inacessível.
+    const n = find(S.focusId).node;
+    if (n.collapsed) {
+      n.collapsed = false;
+      scheduleSave();
+    }
+  }
   render();
   fitSoon();
 }

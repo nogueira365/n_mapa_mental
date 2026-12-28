@@ -7,7 +7,7 @@ import {
   copySel,
   deleteSel,
   duplicateSel,
-  pasteNode,
+  pasteNodes,
   reorder,
   setNodeImage,
   toggleCollapse,
@@ -24,7 +24,7 @@ import { parseOutline } from '../io/parsers.js';
 import { render } from '../render/render.js';
 import { fit, zoomAt } from '../render/viewport.js';
 import { POP, closePop, renderPop, updateOverlay } from '../ui/popover.js';
-import { toggleZen } from '../ui/shell.js';
+import { closeMenus, openSide, toggleZen } from '../ui/shell.js';
 import { toast } from '../ui/toast.js';
 
 document.addEventListener('keydown', (e) => {
@@ -66,6 +66,17 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (typing || $('dialog[open]') || !S.map) return;
+  // Menu ou gaveta abertos: Esc fecha, e os atalhos não mexem no mapa que está atrás.
+  const side = document.body.classList.contains('sbopen');
+  if (side || $('.menu:not([hidden])')) {
+    if (k === 'Escape') {
+      e.preventDefault();
+      closeMenus();
+      openSide(false);
+      return;
+    }
+    if (side) return;
+  }
   if (ctrl) {
     switch (k.toLowerCase()) {
       case 'z':
@@ -199,10 +210,10 @@ document.addEventListener('paste', (e) => {
     setNodeImage(S.sel, img.getAsFile());
     return;
   }
-  const txt = e.clipboardData?.getData('text') || '';
+  const txt = (e.clipboardData?.getData('text') || '').replace(/\r\n/g, '\n');
   if (S.clip && (!txt || txt === S.clipText)) {
     e.preventDefault();
-    pasteNode(S.clip);
+    pasteNodes(S.clip);
     return;
   }
   if (txt.trim()) {

@@ -1,6 +1,5 @@
 /** Importação de arquivos (todos os formatos suportados e backups). */
-import { CUSTOM, saveThemes, themeExists } from '../config/theme-store.js';
-import { THEMES } from '../config/themes.js';
+import { addThemes, themeExists } from '../config/theme-store.js';
 import { normalizeMap } from '../core/model.js';
 import { addMapToStore, openMap } from '../core/persistence.js';
 import { prefs, savePrefs } from '../core/prefs.js';
@@ -35,7 +34,12 @@ export async function importFile(file) {
         toast('Este SVG não contém os dados do mapa — só dá para importar SVG exportado por este app.', 6000);
         return;
       }
-      txt = b64dec(m[1].trim());
+      try {
+        txt = b64dec(m[1].trim());
+      } catch (e) {
+        toast('Os dados do mapa dentro deste SVG estão corrompidos.', 5000);
+        return;
+      }
       ext = 'json';
     }
   }
@@ -43,16 +47,13 @@ export async function importFile(file) {
     if (ext === 'json') {
       const o = JSON.parse(txt);
       if (o.themes && typeof o.themes === 'object') {
-        Object.entries(o.themes).forEach(([id, t]) => {
-          if (t && t.root && Array.isArray(t.pal) && !THEMES[id]) CUSTOM[id] = t;
-        });
-        saveThemes();
+        addThemes(o.themes);
         if (o.defaultTheme && themeExists(o.defaultTheme) && !prefs.defaultTheme) {
           prefs.defaultTheme = o.defaultTheme;
           savePrefs();
         }
       }
-      if (Array.isArray(o.maps)) maps = o.maps.filter((m) => m && m.root).map(normalizeMap);
+      if (Array.isArray(o.maps)) maps = o.maps.filter((m) => m && m.root).map((m) => normalizeMap(m));
       else if (o.root) maps = [normalizeMap(o)];
       else if (o.text != null || o.children) maps = [normalizeMap({ root: o })];
     } else if (ext === 'mm') maps = [normalizeMap({ root: parseMM(txt) })];
@@ -70,7 +71,11 @@ export async function importFile(file) {
     toast('Nada para importar nesse arquivo');
     return;
   }
-  maps.reverse().forEach(addMapToStore);
+  const saved = maps.reverse().map(addMapToStore);
   openMap(maps[maps.length - 1].id);
+  if (saved.includes(false)) {
+    toast('⚠️ Sem espaço no navegador: parte do que foi importado some ao fechar a página.', 8000);
+    return;
+  }
   toast(maps.length > 1 ? `${maps.length} mapas importados` : 'Mapa importado');
 }

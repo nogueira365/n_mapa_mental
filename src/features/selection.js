@@ -95,9 +95,9 @@ export function deselect() {
   updateOverlay();
 }
 export function jumpTo(id) {
+  if (!find(id)) return;
   if (S.focusId && !contains(viewRoot(), id)) S.focusId = null;
-  expandPath(id);
-  scheduleSave();
+  if (expandPath(id)) scheduleSave();
   S.sel = id;
   S.selLink = null;
   render();

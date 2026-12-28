@@ -65,6 +65,8 @@ Estilos de linha (`lineW`, `lineStyle`) e a cor do ramo (`color`) **são herdado
 
 A sincronização com pasta (`io/folder-sync.js`) usa também a chave `mm.sync.files` (nome do arquivo de cada mapa) e o banco IndexedDB `mm-sync`, que guarda a permissão da pasta entre sessões.
 
+Todo dado vindo de fora (importação ou pasta) passa por `normalizeMap`, que usa `core/sanitize.js` para aceitar só campos e formatos conhecidos. Ao criar um campo novo em `Node`, inclua-o em `FIELDS`; sem isso ele se perde ao importar ou sincronizar.
+
 Os identificadores internos `mm.*`, `mindmap` (chunk do PNG), `mmdata` (SVG) e `.mindmap.json` não acompanham o nome do app. Não os renomeie: isso deixaria os mapas já salvos inacessíveis.
 
 Cada exclusão grava `_excluidos/<id>.json` na pasta com o horário, e `planSync` (`io/sync-utils.js`) compara esse horário com o `updated` do mapa: a ação mais recente vence. Exclusões feitas sem acesso à pasta esperam em `mm.sync.deleted`.

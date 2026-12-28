@@ -162,7 +162,9 @@ export function updateOverlay() {
   const fw = ftb.offsetWidth,
     fh = ftb.offsetHeight;
   let ty = sy - fh - 16;
-  if (ty < 6) ty = sy + sh + 36;
+  // Embaixo do tópico se, em cima, ficaria atrás dos painéis do topo
+  const topLimit = document.body.classList.contains('zen') ? 6 : 66;
+  if (ty < topLimit) ty = Math.max(topLimit, sy + sh + 36);
   ftb.style.left = Math.max(6, Math.min(W - fw - 6, sx + sw / 2 - fw / 2)) + 'px';
   ftb.style.top = ty + 'px';
   if (multi) {

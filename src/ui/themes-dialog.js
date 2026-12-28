@@ -13,6 +13,7 @@ import { render } from '../render/render.js';
 import { toast } from './toast.js';
 
 export let TM_SEL = null;
+let edited = false; // o tema do mapa aberto mudou e precisa ser salvo/sincronizado
 export const tDots = (t) =>
   `<span class="tdots"><i style="background:${t.root}"></i>${(t.pal || [])
     .slice(0, 5)
@@ -157,7 +158,13 @@ $('#tmEdit').addEventListener('click', (e) => {
       break;
     case 'del':
       if (
-        !confirm('Excluir o tema “' + getTheme(TM_SEL).name + '”? Mapas que o usam voltam para o tema Navy.')
+        !confirm(
+          'Excluir o tema “' +
+            getTheme(TM_SEL).name +
+            '”? Mapas que o usam voltam para o tema ' +
+            getTheme(DEFAULT_THEME).name +
+            '.',
+        )
       )
         return;
       delete CUSTOM[TM_SEL];
@@ -209,12 +216,16 @@ export function onThemeInput(e) {
   saveThemes();
   $('#tmPrev').innerHTML = themePreview(getTheme(TM_SEL));
   renderThemeList();
-  if (S.map.theme === TM_SEL) render({ keepInspector: true });
+  if (S.map.theme === TM_SEL) {
+    edited = true;
+    render({ keepInspector: true });
+  }
 }
 $('#tmEdit').addEventListener('input', onThemeInput);
 $('#tmEdit').addEventListener('change', (e) => {
   if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') onThemeInput(e);
 });
 $('#themesDlg').addEventListener('close', () => {
-  scheduleSave();
+  if (edited) scheduleSave();
+  edited = false;
 });

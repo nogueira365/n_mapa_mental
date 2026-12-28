@@ -1,9 +1,10 @@
 /** Modelo do mapa: busca na árvore, criação e normalização de mapas/tópicos. */
 import { DEFAULT_THEME } from '../config/themes.js';
-import { CUSTOM, saveThemes, themeExists } from '../config/theme-store.js';
+import { addThemes, themeExists } from '../config/theme-store.js';
 import { prefs } from './prefs.js';
+import { cleanFields, cleanTask, isFileData, isSafeId } from './sanitize.js';
 import { S } from './state.js';
-import { uid } from './utils.js';
+import { clone, uid } from './utils.js';
 
 export function walk(n, fn, p = null, d = 0) {
   fn(n, p, d);
@@ -35,75 +36,68 @@ export function newMap(title) {
     updated: Date.now(),
   };
 }
-export function normalizeNode(n, idMap) {
-  const o = { id: uid(), text: String(n.text ?? n.title ?? n.name ?? ''), children: [] };
-  if (n.id != null && idMap) idMap[n.id] = o.id;
-  [
-    'color',
-    'bold',
-    'italic',
-    'underline',
-    'strike',
-    'size',
-    'icon',
-    'note',
-    'link',
-    'image',
-    'imgW',
-    'imgH',
-    'collapsed',
-    'side',
-    'fill',
-    'border',
-    'borderW',
-    'borderStyle',
-    'lineW',
-    'lineStyle',
-    'textColor',
-    'shape',
-  ].forEach((k) => {
-    if (n[k] != null && n[k] !== '') o[k] = n[k];
-  });
-  if (n.task)
-    o.task = { done: !!n.task.done, who: n.task.who || '', due: n.task.due || '', prio: n.task.prio || '' };
+/**
+ * Tópico vindo de fora → tópico válido. Gera ids novos, a menos que "keep" (um Set com
+ * os ids já usados) peça para manter os que forem seguros e únicos.
+ */
+export function normalizeNode(n, idMap, keep) {
+  n = n && typeof n === 'object' ? n : {};
+  const own = keep && isSafeId(n.id) && !keep.has(n.id);
+  const o = {
+    id: own ? n.id : uid(),
+    text: String(n.text ?? n.title ?? n.name ?? ''),
+    children: [],
+    ...cleanFields(n),
+  };
+  keep?.add(o.id);
+  if (n.id != null && idMap) idMap.set(n.id, o.id);
+  if (n.task) o.task = cleanTask(n.task);
   if (Array.isArray(n.comments) && n.comments.length)
-    o.comments = n.comments.map((c) => ({
+    o.comments = n.comments.filter(Boolean).map((c) => ({
       id: uid(),
       who: String(c.who || ''),
       text: String(c.text || ''),
-      at: c.at || Date.now(),
+      at: Number(c.at) || Date.now(),
     }));
-  if (Array.isArray(n.files) && n.files.length)
-    o.files = n.files
-      .filter((f) => f && f.data)
+  if (Array.isArray(n.files)) {
+    const files = n.files
+      .filter((f) => f && isFileData(f.data))
       .map((f) => ({
         id: uid(),
         name: String(f.name || 'arquivo'),
-        type: f.type || '',
-        size: f.size || 0,
+        type: String(f.type || ''),
+        size: Number(f.size) || 0,
         data: f.data,
       }));
-  o.children = (Array.isArray(n.children) ? n.children : []).map((c) => normalizeNode(c, idMap));
+    if (files.length) o.files = files;
+  }
+  o.children = (Array.isArray(n.children) ? n.children : []).map((c) => normalizeNode(c, idMap, keep));
   return o;
 }
-export function normalizeMap(m) {
-  const idMap = {};
-  const root = normalizeNode(m.root, idMap);
-  const links = (m.links || [])
-    .filter((l) => idMap[l.from] && idMap[l.to])
-    .map((l) => ({ id: uid(), from: idMap[l.from], to: idMap[l.to], label: l.label || '' }));
-  if (m.themeData && m.theme && !themeExists(m.theme)) {
-    CUSTOM[m.theme] = m.themeData;
-    saveThemes();
-  }
+/**
+ * Mapa vindo de fora → mapa válido. Com { keepIds: true } (sincronização) mantém a
+ * identidade e as datas; sem isso (importação) cria um mapa novo.
+ */
+export function normalizeMap(m, { keepIds = false } = {}) {
+  const idMap = new Map();
+  const root = normalizeNode(m.root, idMap, keepIds ? new Set() : undefined);
+  const links = (Array.isArray(m.links) ? m.links : [])
+    .filter((l) => l && idMap.has(l.from) && idMap.has(l.to))
+    .map((l) => ({
+      id: keepIds && isSafeId(l.id) ? l.id : uid(),
+      from: idMap.get(l.from),
+      to: idMap.get(l.to),
+      label: String(l.label || ''),
+    }));
+  if (m.themeData && m.theme) addThemes({ [m.theme]: m.themeData });
   const r = {
-    id: uid(),
+    id: keepIds ? m.id : uid(),
     layout: ['map', 'right', 'org'].includes(m.layout) ? m.layout : 'map',
     theme: themeExists(m.theme) ? m.theme : DEFAULT_THEME,
     root,
     links,
-    created: Date.now(),
-    updated: Date.now(),
+    created: (keepIds && Number(m.created)) || Date.now(),
+    updated: keepIds ? Number(m.updated) || 0 : Date.now(),
   };
   ensureSides(r);
   return r;
@@ -123,8 +117,7 @@ export function balanceSide(except) {
   return l < r ? 'left' : 'right';
 }
 export function reid(n) {
-  const c = { ...n, id: uid() };
-  if (c.task) c.task = { ...c.task };
-  c.children = n.children.map(reid);
+  const c = clone(n);
+  walk(c, (x) => (x.id = uid()));
   return c;
 }

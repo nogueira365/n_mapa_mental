@@ -1,17 +1,29 @@
 /** Índice de mapas, salvamento com debounce e abertura de mapas. */
 import { fi } from '../config/icons.js';
 import { SYNC, syncWrite } from '../io/folder-sync.js';
+import { finishEdit } from '../features/editing.js';
+import { endPresent } from '../features/presentation.js';
 import { ensureSides } from './model.js';
 import { S } from './state.js';
 import { LS } from './storage.js';
 import { $ } from './utils.js';
 import { render } from '../render/render.js';
 import { fit } from '../render/viewport.js';
+import { closePop } from '../ui/popover.js';
 import { renderSidebar } from '../ui/sidebar.js';
 import { toast } from '../ui/toast.js';
 
 export function loadIndex() {
-  S.index = LS.get('mm.index', []);
+  const saved = LS.get('mm.index', []);
+  S.index = (Array.isArray(saved) ? saved : []).filter((e) => e && LS.get('mm.map.' + e.id, null)?.root);
+  // Recupera mapas que existem mas saíram da lista (ex.: duas abas gravando ao mesmo tempo).
+  const known = new Set(S.index.map((e) => e.id));
+  LS.keys('mm.map.').forEach((k) => {
+    const id = k.slice(7),
+      m = known.has(id) ? null : LS.get(k, null);
+    if (m?.root?.children)
+      S.index.push({ id, title: m.root.text || 'Sem título', updated: m.updated || Date.now() });
+  });
 }
 export function saveIndex() {
   LS.set('mm.index', S.index);
@@ -76,13 +88,20 @@ export function flushSave() {
     saveMap();
   }
 }
+/** Guarda um mapa novo. Devolve false se o navegador não tiver espaço. */
 export function addMapToStore(m) {
-  LS.set('mm.map.' + m.id, m);
+  const ok = LS.set('mm.map.' + m.id, m);
   S.index.unshift({ id: m.id, title: m.root.text || 'Sem título', updated: m.updated || Date.now() });
   saveIndex();
   syncWrite(m.id);
+  return ok;
 }
 export function openMap(id) {
+  if (S.map) {
+    if (S.editing) finishEdit(true);
+    endPresent();
+    closePop();
+  }
   flushSave();
   const m = LS.get('mm.map.' + id, null);
   if (!m) {
@@ -94,6 +113,7 @@ export function openMap(id) {
   S.map = m;
   S.sel = m.root.id;
   S.selLink = null;
+  S.multi.clear();
   S.undo = [];
   S.redo = [];
   S.focusId = null;
@@ -107,4 +127,18 @@ export function openMap(id) {
   requestAnimationFrame(() => fit());
   renderSidebar();
   setStatus('');
+}
+
+/** Outra aba do app gravou: atualiza a lista e, se não houver edição pendente aqui, o mapa aberto. */
+export function watchOtherTabs() {
+  window.addEventListener('storage', (e) => {
+    if (!e.key?.startsWith('mm.map.') && e.key !== 'mm.index') return;
+    loadIndex();
+    const id = S.map?.id,
+      other = e.key === 'mm.map.' + id && LS.get(e.key, null);
+    if (other && !saveT && !S.editing && (other.updated || 0) > (S.map.updated || 0)) {
+      openMap(id);
+      toast('Este mapa foi alterado em outra aba e foi atualizado aqui');
+    } else renderSidebar();
+  });
 }

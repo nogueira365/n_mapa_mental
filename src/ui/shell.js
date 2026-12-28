@@ -345,7 +345,11 @@ qi.addEventListener('input', () => {
 qi.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
-    if (!S.hits.length) return;
+    S.hits = S.hits.filter((id) => find(id)); // tópicos excluídos depois da busca
+    if (!S.hits.length) {
+      $('#qn').textContent = '0';
+      return;
+    }
     S.hitI = (S.hitI + (e.shiftKey ? -1 : 1) + S.hits.length) % S.hits.length;
     $('#qn').textContent = `${S.hitI + 1}/${S.hits.length}`;
     jumpTo(S.hits[S.hitI]);

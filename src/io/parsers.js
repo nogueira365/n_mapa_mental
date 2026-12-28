@@ -44,6 +44,19 @@ export function parseOutline(txt, title) {
   });
   return wrapN.children.length === 1 ? wrapN.children[0] : wrapN;
 }
+/** Texto de um bloco HTML do FreeMind, preservando as quebras de linha. */
+function richText(el) {
+  let out = '';
+  (function rec(n) {
+    if (n.nodeType === 3) out += n.data.replace(/\s+/g, ' ');
+    else if (n.tagName?.toLowerCase() === 'br') out += '\n';
+    else {
+      n.childNodes.forEach(rec);
+      if (/^(p|div|li)$/i.test(n.tagName || '')) out += '\n';
+    }
+  })(el);
+  return out.replace(/ *\n */g, '\n').trim();
+}
 export function parseMM(xml) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml');
   const top = doc.querySelector('map > node');
@@ -59,7 +72,7 @@ export function parseMM(xml) {
     const lk = el.getAttribute('LINK');
     if (lk) n.link = lk;
     const nt = rich('NOTE');
-    if (nt) n.note = nt.textContent.trim();
+    if (nt) n.note = richText(nt);
     const col = el.getAttribute('COLOR');
     if (col && /^#[0-9a-f]{6}$/i.test(col)) n.color = col;
     n.children = kidsEl.filter((c) => c.tagName === 'node').map(rec);

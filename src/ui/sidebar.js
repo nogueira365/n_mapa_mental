@@ -45,5 +45,5 @@ export function renderTasks() {
     <div class="tm ${late ? 'late' : ''}">${[n.task.prio && PRIO[n.task.prio] ? PRIO[n.task.prio].dot : '', n.task.who ? fi('user') + esc(n.task.who) : '', n.task.due ? fi('calendar') + fmtDate(n.task.due) + (late ? ' (atrasada)' : '') : ''].filter(Boolean).join(' · ') || 'sem detalhes'}</div></div></div>`,
         )
         .join('')
-    : '<div class="empty">Nenhuma tarefa aqui.<br>Use o painel à direita → “Transformar em tarefa”.</div>';
+    : '<div class="empty">Nenhuma tarefa aqui.<br>Clique em um tópico e use o botão Tarefa da barra.</div>';
 }

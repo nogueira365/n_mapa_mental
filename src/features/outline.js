@@ -38,6 +38,15 @@ export function focusRow(id) {
   }
 }
 export const ol = $('#outline');
+/** Guarda o texto digitado na linha como um passo próprio do desfazer. */
+function flushRow(inp) {
+  if (!S.listSnap || inp.value === S.listOrig) return;
+  S.undo.push(S.listSnap);
+  S.redo = [];
+  S.listSnap = snap();
+  S.listOrig = inp.value;
+  renderTop();
+}
 ol.addEventListener('focusin', (e) => {
   const inp = e.target.closest('.otext');
   if (!inp) return;
@@ -65,13 +74,7 @@ ol.addEventListener('input', (e) => {
 ol.addEventListener('change', (e) => {
   const t = e.target;
   if (t.classList.contains('otext')) {
-    if (t.value !== S.listOrig && S.listSnap) {
-      S.undo.push(S.listSnap);
-      S.redo = [];
-      S.listSnap = snap();
-      S.listOrig = t.value;
-      renderTop();
-    }
+    flushRow(t);
   } else if (t.classList.contains('ochk')) {
     const n = find(t.closest('.orow').dataset.id)?.node;
     if (n?.task)
@@ -93,6 +96,7 @@ ol.addEventListener('keydown', (e) => {
   if (!f) return;
   const vr = viewRoot(),
     isRoot = id === vr.id;
+  if (e.key === 'Enter' || e.key === 'Tab') flushRow(inp);
   if (e.key === 'Enter') {
     e.preventDefault();
     const n = { id: uid(), text: '', children: [] };
