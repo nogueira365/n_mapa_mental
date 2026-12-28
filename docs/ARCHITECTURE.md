@@ -65,6 +65,8 @@ Estilos de linha (`lineW`, `lineStyle`) e a cor do ramo (`color`) **são herdado
 
 A sincronização com pasta (`io/folder-sync.js`) usa também a chave `mm.sync.files` (nome do arquivo de cada mapa) e o banco IndexedDB `mm-sync`, que guarda a permissão da pasta entre sessões.
 
+Cada exclusão grava `_excluidos/<id>.json` na pasta com o horário, e `planSync` (`io/sync-utils.js`) compara esse horário com o `updated` do mapa: a ação mais recente vence. Exclusões feitas sem acesso à pasta esperam em `mm.sync.deleted`.
+
 O backup (`⋯ → Backup`) gera um `.json` com `{ maps, themes, defaultTheme }`. As exportações PNG e SVG levam o mapa embutido (chunk `tEXt` "mindmap" no PNG e `<metadata><mmdata>` no SVG). Assim, elas podem ser reimportadas.
 
 ## Como estender

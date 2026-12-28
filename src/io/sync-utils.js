@@ -22,3 +22,26 @@ export function isMapData(m) {
     Array.isArray(m.root.children)
   );
 }
+
+/**
+ * Decide o que fazer com cada mapa. Recebe três Map: id → "updated" no navegador,
+ * id → "updated" na pasta e id → horário da exclusão. A ação mais recente vence.
+ */
+export function planSync(local, remote, deleted) {
+  const plan = { dropLocal: [], dropRemote: [], pull: [], push: [], revive: [] };
+  for (const id of new Set([...local.keys(), ...remote.keys()])) {
+    const l = local.get(id) ?? -1,
+      r = remote.get(id) ?? -1;
+    if (deleted.has(id)) {
+      if (Math.max(l, r) <= deleted.get(id)) {
+        if (local.has(id)) plan.dropLocal.push(id);
+        if (remote.has(id)) plan.dropRemote.push(id);
+        continue;
+      }
+      plan.revive.push(id); // editado depois da exclusão
+    }
+    if (r > l) plan.pull.push(id);
+    else if (l > r) plan.push.push(id);
+  }
+  return plan;
+}

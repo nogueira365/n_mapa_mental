@@ -10,18 +10,23 @@
  *  - Ao conectar, ao clicar em "Sincronizar agora" e ao voltar para a aba, a pasta
  *    é lida: mapas que só existem lá entram na lista; em conflito, vence a versão
  *    com "updated" mais recente; mapas que só existem no navegador são gravados lá.
- *  - Excluir um mapa no app apaga o arquivo dele na pasta.
+ *  - Excluir um mapa apaga o arquivo dele e deixa um registro em "_excluidos", para
+ *    que os outros computadores também o excluam em vez de enviá-lo de novo. Se o
+ *    mapa foi editado em outro lugar depois da exclusão, a edição vence e ele volta.
  */
-import { ensureSides } from '../core/model.js';
-import { flushSave, openMap, saveIndex } from '../core/persistence.js';
+import { ensureSides, newMap } from '../core/model.js';
+import { addMapToStore, flushSave, openMap, saveIndex } from '../core/persistence.js';
 import { S } from '../core/state.js';
 import { LS } from '../core/storage.js';
+import { endPresent } from '../features/presentation.js';
 import { renderSidebar } from '../ui/sidebar.js';
 import { toast } from '../ui/toast.js';
-import { isMapData, safeName } from './sync-utils.js';
+import { isMapData, planSync, safeName } from './sync-utils.js';
 
 const EXT = '.mindmap.json';
 const FILES_KEY = 'mm.sync.files'; // { idDoMapa: nomeDoArquivo }
+const PENDING_KEY = 'mm.sync.deleted'; // { idDoMapa: horário } — exclusões ainda não gravadas na pasta
+const DELETED_DIR = '_excluidos';
 
 export const syncSupported = typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 
@@ -34,6 +39,8 @@ export const SYNC = {
 };
 let files = LS.get(FILES_KEY, {});
 const saveFiles = () => LS.set(FILES_KEY, files);
+let pending = LS.get(PENDING_KEY, {});
+const savePending = () => LS.set(PENDING_KEY, pending);
 const listeners = [];
 export const onSyncChange = (fn) => listeners.push(fn);
 const emit = () => listeners.forEach((fn) => fn(SYNC));
@@ -111,6 +118,8 @@ export async function connectFolder() {
   if (SYNC.dir && !(await SYNC.dir.isSameEntry(dir))) {
     files = {};
     saveFiles();
+    pending = {};
+    savePending();
   }
   SYNC.dir = dir;
   await idbSet('dir', dir).catch(() => {});
@@ -135,6 +144,8 @@ export async function disconnectFolder() {
   SYNC.last = 0;
   files = {};
   saveFiles();
+  pending = {};
+  savePending();
   await idbDel('dir').catch(() => {});
   setState('off');
   toast('Pasta desconectada. Os mapas continuam salvos neste navegador e na pasta.');
@@ -144,8 +155,8 @@ export async function disconnectFolder() {
 let chain = Promise.resolve();
 const queue = (fn) => (chain = chain.then(fn, fn));
 
-async function writeFile(name, data) {
-  const fh = await SYNC.dir.getFileHandle(name, { create: true });
+async function writeFile(name, data, dir = SYNC.dir) {
+  const fh = await dir.getFileHandle(name, { create: true });
   const w = await fh.createWritable();
   await w.write(JSON.stringify(data, null, 1));
   await w.close();
@@ -182,13 +193,79 @@ export function syncWrite(id) {
   });
 }
 
-/** Apaga o arquivo do mapa excluído. */
+/** Exclui o mapa também da pasta. Sem acesso a ela agora, fica pendente para a próxima sincronização. */
 export function syncRemove(id) {
-  const name = files[id];
-  delete files[id];
-  saveFiles();
-  if (!ready() || !name) return;
-  queue(() => removeFile(name).catch(handleError));
+  if (!SYNC.dir && !files[id]) return; // nunca foi sincronizado
+  pending[id] = Date.now();
+  savePending();
+  if (!ready()) return;
+  queue(async () => {
+    try {
+      await flushDeleted();
+      if (files[id]) await removeFile(files[id]);
+      delete files[id];
+      saveFiles();
+    } catch (e) {
+      handleError(e);
+    }
+  });
+}
+
+/* ---------- Registro de exclusões (um arquivo por mapa em "_excluidos") ---------- */
+const deletedName = (id) => encodeURIComponent(id) + '.json';
+
+async function flushDeleted() {
+  const ids = Object.keys(pending);
+  if (!ids.length) return;
+  const d = await SYNC.dir.getDirectoryHandle(DELETED_DIR, { create: true });
+  for (const id of ids) {
+    await writeFile(deletedName(id), { id, deleted: pending[id] }, d);
+    delete pending[id];
+    savePending();
+  }
+}
+async function readDeleted() {
+  const out = new Map();
+  let d;
+  try {
+    d = await SYNC.dir.getDirectoryHandle(DELETED_DIR);
+  } catch (e) {
+    if (e.name === 'NotFoundError') return out; // nada foi excluído ainda
+    throw e;
+  }
+  for await (const [, h] of d.entries()) {
+    if (h.kind !== 'file') continue;
+    try {
+      const r = JSON.parse(await (await h.getFile()).text());
+      if (typeof r?.id === 'string' && r.deleted > 0) out.set(r.id, Math.max(r.deleted, out.get(r.id) || 0));
+    } catch (e) {
+      /* em upload: vale na próxima rodada */
+    }
+  }
+  return out;
+}
+async function clearDeleted(id) {
+  const d = await SYNC.dir.getDirectoryHandle(DELETED_DIR);
+  await d.removeEntry(deletedName(id)).catch(() => {});
+}
+
+/** Tira do navegador os mapas excluídos em outro computador e devolve quantos eram. */
+function dropLocal(ids) {
+  if (!ids.length) return 0;
+  const current = ids.includes(S.map?.id);
+  if (current) endPresent();
+  ids.forEach((id) => {
+    LS.del('mm.map.' + id);
+    delete files[id];
+  });
+  S.index = S.index.filter((x) => !ids.includes(x.id));
+  if (!S.index.length) addMapToStore(newMap());
+  saveIndex();
+  if (current) {
+    S.map = null;
+    openMap(S.index[0].id);
+  }
+  return ids.length;
 }
 
 function handleError(e) {
@@ -205,7 +282,8 @@ export function syncNow({ quiet = false } = {}) {
     flushSave();
     setState('busy');
     try {
-      // 1) Lê os mapas da pasta
+      await flushDeleted();
+      // 1) Lê os mapas e o registro de exclusões da pasta
       const remote = new Map();
       for await (const [name, h] of SYNC.dir.entries()) {
         if (h.kind !== 'file' || !name.toLowerCase().endsWith(EXT)) continue;
@@ -218,14 +296,24 @@ export function syncNow({ quiet = false } = {}) {
           /* arquivo corrompido ou em upload: ignora nesta rodada */
         }
       }
-      // 2) Traz o que é novo ou mais recente
+      const deleted = await readDeleted();
+      // Edições e exclusões feitas durante a leitura entram na comparação
+      flushSave();
+      for (const id in pending) deleted.set(id, pending[id]);
+      const local = new Map();
+      for (const e of S.index) {
+        const m = LS.get('mm.map.' + e.id, null);
+        if (m) local.set(e.id, m.updated || 0);
+      }
+      const plan = planSync(local, new Map([...remote].map(([id, r]) => [id, r.m.updated || 0])), deleted);
+      // 2) Aplica no navegador: exclusões vindas da pasta e mapas novos ou mais recentes
       let added = 0,
         updated = 0,
         reloadCurrent = false;
-      for (const [id, { m, name }] of remote) {
-        const local = LS.get('mm.map.' + id, null);
-        files[id] = name;
-        if (local && (local.updated || 0) >= (m.updated || 0)) continue;
+      for (const [id, { name }] of remote) files[id] = name;
+      const dropped = dropLocal(plan.dropLocal);
+      for (const id of plan.pull) {
+        const { m } = remote.get(id);
         m.links = m.links || [];
         ensureSides(m);
         LS.set('mm.map.' + id, m);
@@ -243,24 +331,21 @@ export function syncNow({ quiet = false } = {}) {
       }
       saveFiles();
       saveIndex();
-      // 3) Envia o que só existe (ou está mais novo) no navegador
-      let sent = 0;
-      for (const e of S.index) {
-        const r = remote.get(e.id),
-          local = LS.get('mm.map.' + e.id, null);
-        if (!local) continue;
-        if (!r || (local.updated || 0) > (r.m.updated || 0)) {
-          await doWrite(e.id);
-          sent++;
-        }
-      }
+      // 3) Aplica na pasta: remove excluídos e envia o que só existe (ou está mais novo) no navegador
+      for (const id of plan.dropRemote) await removeFile(remote.get(id).name);
+      for (const id of plan.dropRemote) delete files[id];
+      for (const id of plan.push) await doWrite(id);
+      for (const id of plan.revive) await clearDeleted(id);
+      saveFiles();
+      const sent = plan.push.length;
       SYNC.last = Date.now();
       setState('ok');
       if (reloadCurrent) {
         openMap(S.map.id);
         toast('Este mapa foi atualizado com a versão mais recente da pasta');
       } else renderSidebar();
-      if (!quiet && (added || updated || sent))
+      if (dropped) toast(`${dropped} mapa(s) excluído(s) em outro computador`, 5000);
+      else if (!quiet && (added || updated || sent))
         toast(
           [
             added && `${added} mapa(s) trazido(s) da pasta`,

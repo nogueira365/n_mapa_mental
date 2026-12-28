@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-28
+
+### Corrigido
+
+- Sincronização com pasta: um mapa excluído não volta mais quando outro computador sincroniza. Se ele foi editado em outro lugar depois da exclusão, a edição é preservada.
+- Excluir um mapa sem acesso à pasta passa a valer na próxima sincronização.
+
 ## [1.1.0] - 2026-11-26
 
 ### Adicionado
